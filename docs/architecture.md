@@ -93,6 +93,16 @@ These cases never produce a contradiction:
 - Each line keeps `avg_logprob`, `no_speech_prob` and `compression_ratio`, and is flagged using
   Whisper's default thresholds (-1.0, 0.6, 2.4), plus `overlaps_music` when YAMNet music ≥ 0.5 covers
   more than half the line. `confidence = exp(avg_logprob)` is shown, but it is not a calibrated accuracy.
+- Language: the stock model detects the language (or the user forces one). `ur` and `hi` are mapped
+  to the script chosen in Settings (default Devanagari). An explicit language choice is never overridden.
+- Hindi, Tamil, Telugu and Kannada use vasista22 Whisper-small fine-tunes (`app/models/indic_whisper.py`).
+  The Hugging Face weights are renamed into openai-whisper keys, checked against the model's state
+  dict, and saved as `models_cache/whisper-<lang>-small-vasista22.pt`. These checkpoints do not
+  predict timestamps, so speech regions are cut into chunks of at most 10 s at the quietest 100 ms
+  frame, and each chunk is decoded with `without_timestamps=True`. Line times are therefore chunk
+  boundaries. If the download or load fails, the stock model is used and a note is added to the transcript.
+- Lines whose letters are mostly outside the language's script are flagged `wrong_script`
+  (Latin letters count as half for Indic languages, because code-mixed English is common).
 - Text overlapping each segment is attached as `speech_text`. The transcript never enters the fusion score.
 - A Whisper failure marks only the transcript as failed. The job still completes.
 

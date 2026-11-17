@@ -1,29 +1,26 @@
 # EchoVision build progress
 
-## Status (2026-11-17)
-- Core MVP: backend pipeline, API, worker/queue, PDF/JSON reports, feedback, retention. Done.
-- Speech-to-text (Whisper, local, CPU). Done and checked in the browser:
-  - transcript panel, per-segment speech text in the inspector, Settings options, PDF transcript table
-  - known TTS sentence transcribed word for word
-  - a real clip with music gave readable text with word errors
-- Frontend redesign modelled on clickhouse.com (dark warm palette, yellow accent, bold hero, animated
-  bars, scroll reveals, capability grid with cursor spotlight, label marquee, count-up stats, yellow step
-  cards, sliding nav underline, page transitions, striped progress bars). Pages checked with
-  `scripts/ui-check` (headless Edge): no console errors on any page, desktop and 390 px mobile.
-- 50 backend tests pass. The frontend builds.
-- Fix: a quality issue in one window no longer labels a whole merged segment
-  (for example "audio is very quiet" on a normal speech clip).
+## Status (2026-11-17, end of session)
 
-## Environment notes
-- Windows Application Control blocks TensorFlow and ctranslate2 DLLs. YAMNet runs as a PyTorch port,
-  and Whisper uses openai-whisper (PyTorch).
-- CPU only. One worker subprocess per job, one model in memory at a time.
-  Peak worker RAM on the speech clip was about 680 MB.
+Done:
+- Core pipeline, API, reports, ClickHouse-style frontend, local Whisper speech-to-text.
+- Git repository (`main`). The initial commit plus a commit for the evaluation and Indic work.
+- Pilot evaluation on 57 real Wikimedia Commons clips. Threshold tuning on val, results on the
+  held-out test split, bootstrap CIs and error analysis are in `docs/evaluation.md`.
+- Indian-language speech-to-text: fine-tuned Whisper-small models for Hindi, Tamil, Telugu and
+  Kannada (vasista22, Apache-2.0), Hindi/Urdu script handling and a `wrong_script` flag.
+  The user's Hindi clip went from Urdu-script garbage to readable Devanagari.
+- 55 backend tests pass. The frontend builds.
 
-## Not done yet
-- Real dataset collection (blueprint pilot: 20 matched / 20 mismatched / 20 ambiguous), threshold
-  tuning on val, held-out test results. There are no accuracy claims until this is done.
-- Speech-to-text on Tamil/Hindi or other Indian languages (untested).
-- CLIP (optional). Lip-sync detection (out of scope for YOLO).
-- Numerical comparison of the YAMNet port against TensorFlow (needs a machine where TF runs).
-- Git repository not initialised (awaiting user decision).
+Still open (next session):
+1. The FLEURS test benchmark for the Telugu and Kannada fine-tuned models was still running.
+   When `eval/runs/stt_report_test.json` exists, copy the te/kn rows into docs/evaluation.md.
+2. Re-run `scripts/ui-check` to screenshot the new Settings options and transcript notes.
+   They build, but I have not checked them in the browser.
+3. Known model weaknesses, documented and not fixed:
+   - audio label confusions (steam hiss vs. cat hiss, jet engine vs. truck) cause most false flags
+   - lip-sync (speech swapped onto another visible speaker) is not detected
+   - pilot labels are visual-only reviewed, and the mismatches are synthetic swaps
+   - test set has 30 clips; EchoVision is not measurably better than the baseline on macro F1
+4. Possible next improvements (must be designed on val, then tested on a NEW test set):
+   a confusion-aware ontology; more and audio-verified clips; natural (non-swap) mismatches.

@@ -100,10 +100,17 @@ export default function Settings() {
             onChange={(v) => set('transcription_language', v)} options={cfg.transcription.languages} />
           <Select id="transcription_task" label="Output" value={vals.transcription_task} onChange={(v) => set('transcription_task', v)}
             options={{ transcribe: 'Text in the spoken language', translate: 'Translate to English' }} />
+          <Select id="indic_models" label="Indian languages" value={String(vals.indic_models)}
+            onChange={(v) => set('indic_models', v === 'true')}
+            options={{ true: 'Use fine-tuned models for Hindi, Tamil, Telugu, Kannada (recommended)', false: 'Use the general model only' }} />
+          <Select id="hindustani_script" label="Hindi / Urdu script" value={vals.hindustani_script}
+            onChange={(v) => set('hindustani_script', v)}
+            options={{ devanagari: 'Devanagari (हिन्दी)', urdu: 'Urdu (اردو)' }} />
           <p className="text-xs text-ink-500">
-            Automatic language detection can be wrong on short or noisy clips. Choose the language if you know it.
-            Small models are noticeably less accurate for Indian languages such as Tamil or Hindi than for English.
-            A model is downloaded the first time it is used.
+            The general Whisper models are weak for Indian languages (measured Hindi word error rate: 103% with base,
+            55% with small). Fine-tuned models are about 970 MB each, downloaded on first use, and need about 2 GB of RAM
+            while running. Spoken Hindi and Urdu sound almost the same, so the script setting decides how either is written.
+            Choose the spoken language if you know it; automatic detection can be wrong on short or noisy clips.
           </p>
         </div>
       </Reveal>

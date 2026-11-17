@@ -50,6 +50,14 @@ QUERIES = [
     ("car horn traffic", "matched", "consistent", "street", 2, "visible traffic with horns", r"traffic|horn|car"),
     ("airplane takeoff", "matched", "consistent", "transport", 2, "visible aircraft", r"airplane|aircraft|plane|take.?off|landing"),
     ("speech interview", "matched", "consistent", "speech", 3, "visible person speaking", r"speech|interview|speaks|talk"),
+    # second pass: more matched sources that COCO can detect
+    ("steam locomotive whistle", "matched", "consistent", "transport", 2, "visible locomotive", r"locomotive|steam|train"),
+    ("goat bleating", "matched", "consistent", "animal", 2, "visible goat/sheep bleating", r"goat|sheep|bleat"),
+    ("duck quacking", "matched", "consistent", "animal", 2, "visible duck quacking", r"duck|quack"),
+    ("puppy barking", "matched", "consistent", "animal", 2, "visible dog barking", r"puppy|dog|bark"),
+    ("press conference speaking", "matched", "consistent", "speech", 3, "visible person speaking", r"press|conference|speech|speak"),
+    ("bus engine", "matched", "consistent", "street", 2, "visible bus", r"\bbus"),
+    ("typing on keyboard", "matched", "consistent", "indoor", 2, "visible keyboard being typed on", r"typing|keyboard|typewriter"),
     # ambiguous: the source is off-screen, not detectable, or ambient -> insufficient_evidence
     ("waterfall", "ambiguous", "insufficient_evidence", "nature", 3, "water sound, no detectable source", r"waterfall|falls"),
     ("thunderstorm rain", "ambiguous", "insufficient_evidence", "nature", 3, "weather sound, no detectable source", r"thunder|storm|rain"),
@@ -62,7 +70,7 @@ QUERIES = [
 
 FIELDS = ["clip_id", "path", "split", "group", "label", "domain", "conditions", "source",
           "source_group", "license", "mismatch_intervals", "notes", "author", "page_url",
-          "query", "label_basis", "label_verified"]
+          "query", "label_basis", "label_verified", "exclude_reason"]
 
 
 def api(params: dict) -> dict:
@@ -161,6 +169,9 @@ def main() -> None:
             seconds = min(args.seconds, dur - start)
             stem = re.sub(r"[^A-Za-z0-9]+", "_", page["title"].removeprefix("File:").rsplit(".", 1)[0])[:50]
             cid = f"{domain}_{stem}".lower().strip("_")
+            used = {r["clip_id"] for r in rows}
+            if cid in used:  # truncated titles can collide; never overwrite another clip
+                cid = f"{cid}_{hashlib.sha1(page_url.encode()).hexdigest()[:6]}"
             out = clips_dir / f"{cid}.mp4"
             if not fetch_clip(src, out, start, seconds):
                 print(f"   x {page['title']} (download failed)")

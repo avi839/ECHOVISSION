@@ -1,0 +1,923 @@
+{
+  "manifest": "eval\\data\\manifest.csv",
+  "split": "test",
+  "options": {
+    "frame_interval_sec": 0.5,
+    "analysis_window_sec": 1.0,
+    "alignment_tolerance_sec": 1.0,
+    "audio_event_threshold": 0.15,
+    "visual_conf_threshold": 0.35,
+    "mismatch_threshold": 0.2,
+    "consistent_support_threshold": 0.15,
+    "min_audio_salience": 0.3,
+    "transcription": "auto",
+    "whisper_model": "base",
+    "transcription_language": "auto",
+    "transcription_task": "transcribe"
+  },
+  "leakage_groups": [],
+  "echovision": {
+    "n": 30,
+    "accuracy": 0.6666666666666666,
+    "macro_f1": 0.6399067599067599,
+    "mismatch_precision": 0.5,
+    "mismatch_recall": 0.8888888888888888,
+    "mismatch_f1": 0.64,
+    "false_positive_rate": 0.38095238095238093,
+    "per_class": {
+      "consistent": {
+        "precision": 0.75,
+        "recall": 0.3333333333333333,
+        "f1": 0.46153846153846156
+      },
+      "potential_mismatch": {
+        "precision": 0.5,
+        "recall": 0.8888888888888888,
+        "f1": 0.64
+      },
+      "insufficient_evidence": {
+        "precision": 0.9,
+        "recall": 0.75,
+        "f1": 0.8181818181818182
+      }
+    },
+    "confusion": {
+      "consistent": {
+        "consistent": 3,
+        "potential_mismatch": 6,
+        "insufficient_evidence": 0
+      },
+      "potential_mismatch": {
+        "consistent": 0,
+        "potential_mismatch": 8,
+        "insufficient_evidence": 1
+      },
+      "insufficient_evidence": {
+        "consistent": 1,
+        "potential_mismatch": 2,
+        "insufficient_evidence": 9
+      }
+    }
+  },
+  "baseline_top_label": {
+    "n": 30,
+    "accuracy": 0.6333333333333333,
+    "macro_f1": 0.626984126984127,
+    "mismatch_precision": 0.47368421052631576,
+    "mismatch_recall": 1.0,
+    "mismatch_f1": 0.6428571428571429,
+    "false_positive_rate": 0.47619047619047616,
+    "per_class": {
+      "consistent": {
+        "precision": 0.8,
+        "recall": 0.4444444444444444,
+        "f1": 0.5714285714285714
+      },
+      "potential_mismatch": {
+        "precision": 0.47368421052631576,
+        "recall": 1.0,
+        "f1": 0.6428571428571429
+      },
+      "insufficient_evidence": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      }
+    },
+    "confusion": {
+      "consistent": {
+        "consistent": 4,
+        "potential_mismatch": 5,
+        "insufficient_evidence": 0
+      },
+      "potential_mismatch": {
+        "consistent": 0,
+        "potential_mismatch": 9,
+        "insufficient_evidence": 0
+      },
+      "insufficient_evidence": {
+        "consistent": 1,
+        "potential_mismatch": 5,
+        "insufficient_evidence": 6
+      }
+    }
+  },
+  "by_domain": {
+    "animal": {
+      "n": 8,
+      "accuracy": 0.625,
+      "macro_f1": 0.5636363636363637,
+      "mismatch_precision": 0.5714285714285714,
+      "mismatch_recall": 1.0,
+      "mismatch_f1": 0.7272727272727273,
+      "false_positive_rate": 0.75,
+      "per_class": {
+        "consistent": {
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4
+        },
+        "potential_mismatch": {
+          "precision": 0.5714285714285714,
+          "recall": 1.0,
+          "f1": 0.7272727272727273
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 1,
+          "potential_mismatch": 3,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 4,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        }
+      }
+    },
+    "transport": {
+      "n": 8,
+      "accuracy": 0.5,
+      "macro_f1": 0.5,
+      "mismatch_precision": 0.5,
+      "mismatch_recall": 0.75,
+      "mismatch_f1": 0.6,
+      "false_positive_rate": 0.75,
+      "per_class": {
+        "consistent": {
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4
+        },
+        "potential_mismatch": {
+          "precision": 0.5,
+          "recall": 0.75,
+          "f1": 0.6
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 1,
+          "potential_mismatch": 3,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 3,
+          "insufficient_evidence": 1
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        }
+      }
+    },
+    "speech": {
+      "n": 2,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "mismatch_precision": 1.0,
+      "mismatch_recall": 1.0,
+      "mismatch_f1": 1.0,
+      "false_positive_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "potential_mismatch": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 1,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 1,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        }
+      }
+    },
+    "nature": {
+      "n": 9,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "mismatch_precision": 0.0,
+      "mismatch_recall": 0.0,
+      "mismatch_f1": 0.0,
+      "false_positive_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "potential_mismatch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient_evidence": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 9
+        }
+      }
+    },
+    "event": {
+      "n": 2,
+      "accuracy": 0.0,
+      "macro_f1": 0.0,
+      "mismatch_precision": 0.0,
+      "mismatch_recall": 0.0,
+      "mismatch_f1": 0.0,
+      "false_positive_rate": 0.5,
+      "per_class": {
+        "consistent": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "potential_mismatch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 1,
+          "potential_mismatch": 1,
+          "insufficient_evidence": 0
+        }
+      }
+    },
+    "street": {
+      "n": 1,
+      "accuracy": 0.0,
+      "macro_f1": 0.0,
+      "mismatch_precision": 0.0,
+      "mismatch_recall": 0.0,
+      "mismatch_f1": 0.0,
+      "false_positive_rate": 1.0,
+      "per_class": {
+        "consistent": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "potential_mismatch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 1,
+          "insufficient_evidence": 0
+        }
+      }
+    }
+  },
+  "by_condition": {
+    "none": {
+      "n": 21,
+      "accuracy": 0.5714285714285714,
+      "macro_f1": 0.6593406593406593,
+      "mismatch_precision": 0.0,
+      "mismatch_recall": 0.0,
+      "mismatch_f1": 0.0,
+      "false_positive_rate": 0.38095238095238093,
+      "per_class": {
+        "consistent": {
+          "precision": 0.75,
+          "recall": 0.3333333333333333,
+          "f1": 0.46153846153846156
+        },
+        "potential_mismatch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient_evidence": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 3,
+          "potential_mismatch": 6,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 1,
+          "potential_mismatch": 2,
+          "insufficient_evidence": 9
+        }
+      }
+    },
+    "audio_swap": {
+      "n": 9,
+      "accuracy": 0.8888888888888888,
+      "macro_f1": 0.9411764705882353,
+      "mismatch_precision": 1.0,
+      "mismatch_recall": 0.8888888888888888,
+      "mismatch_f1": 0.9411764705882353,
+      "false_positive_rate": null,
+      "per_class": {
+        "consistent": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "potential_mismatch": {
+          "precision": 1.0,
+          "recall": 0.8888888888888888,
+          "f1": 0.9411764705882353
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 8,
+          "insufficient_evidence": 1
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        }
+      }
+    }
+  },
+  "temporal_iou_mean": 0.5404487090121223,
+  "temporal_iou_clips": 9,
+  "mismatch_score_reliability": [
+    {
+      "bin": "0.0-0.2",
+      "clips": 12,
+      "true_mismatch_rate": 0.08333333333333333
+    },
+    {
+      "bin": "0.2-0.4",
+      "clips": 11,
+      "true_mismatch_rate": 0.36363636363636365
+    },
+    {
+      "bin": "0.4-0.6",
+      "clips": 6,
+      "true_mismatch_rate": 0.5
+    },
+    {
+      "bin": "0.6-0.8",
+      "clips": 1,
+      "true_mismatch_rate": 1.0
+    }
+  ],
+  "performance": {
+    "mean_sec_per_clip": 5.1706666666666665,
+    "mean_realtime_factor": 0.5115277765189048,
+    "max_peak_rss_mb": 991.1,
+    "note": "Peak RSS is measured inside the analysis process only."
+  },
+  "clips": [
+    {
+      "clip_id": "animal_labrador_barking_on_command_theora",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "potential_mismatch",
+      "domain": "animal",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.3986,
+      "iou": null,
+      "sec": 12.76,
+      "rss": 669.9,
+      "duration": 6.375
+    },
+    {
+      "clip_id": "animal_green_eyed_cat",
+      "label": "consistent",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "animal",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.3786,
+      "iou": null,
+      "sec": 4.26,
+      "rss": 844.5,
+      "duration": 7.633
+    },
+    {
+      "clip_id": "animal_a_rooster_of_candi_sari_in_monochrome",
+      "label": "consistent",
+      "pred": "potential_mismatch",
+      "baseline": "consistent",
+      "domain": "animal",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.3139,
+      "iou": null,
+      "sec": 2.78,
+      "rss": 643.1,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "animal_cockerel_crowing",
+      "label": "consistent",
+      "pred": "potential_mismatch",
+      "baseline": "consistent",
+      "domain": "animal",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.5229,
+      "iou": null,
+      "sec": 4.89,
+      "rss": 894.7,
+      "duration": 8.02
+    },
+    {
+      "clip_id": "transport_airplane_takeoff_at_naples_int_i_airport_from_cabi",
+      "label": "consistent",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "transport",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.4139,
+      "iou": null,
+      "sec": 5.74,
+      "rss": 900.8,
+      "duration": 15.015
+    },
+    {
+      "clip_id": "transport_united_airlines_n69826_737_900er_takeoff_portland",
+      "label": "consistent",
+      "pred": "potential_mismatch",
+      "baseline": "consistent",
+      "domain": "transport",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.2272,
+      "iou": null,
+      "sec": 2.63,
+      "rss": 634.2,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "speech_interview_with_robert_corn_revere_about_the_founda",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "speech",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.0331,
+      "iou": null,
+      "sec": 6.35,
+      "rss": 887.5,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "nature_waterfall_in_huascar_n_national_park_peru",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.1059,
+      "iou": null,
+      "sec": 2.53,
+      "rss": 621.7,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "nature_shila_waterfall_in_zanaskar",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "insufficient_evidence",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.0,
+      "iou": null,
+      "sec": 1.91,
+      "rss": 639.1,
+      "duration": 9.241
+    },
+    {
+      "clip_id": "nature_lifting_of_a_thunderstorm_cell_timelapse_visualiza",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "insufficient_evidence",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.0,
+      "iou": null,
+      "sec": 2.98,
+      "rss": 650.0,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "nature_ocean_waves_at_l_kjavik_beach_iceland",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "insufficient_evidence",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.0,
+      "iou": null,
+      "sec": 1.69,
+      "rss": 660.1,
+      "duration": 6.66
+    },
+    {
+      "clip_id": "nature_waves_at_hikkaduwa_beach_sri_lanka",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.0526,
+      "iou": null,
+      "sec": 1.86,
+      "rss": 715.4,
+      "duration": 6.0
+    },
+    {
+      "clip_id": "nature_ocean_shores_waves_seagulls_2015_06_303_90_sec",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "insufficient_evidence",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.0,
+      "iou": null,
+      "sec": 2.76,
+      "rss": 691.8,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "event_kamakura_underwater_fireworks_2",
+      "label": "insufficient_evidence",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "event",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.2951,
+      "iou": null,
+      "sec": 5.71,
+      "rss": 952.1,
+      "duration": 15.031
+    },
+    {
+      "clip_id": "event_nagaoka_festival_fireworks_2015_one_shaku_firework",
+      "label": "insufficient_evidence",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "event",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.308,
+      "iou": null,
+      "sec": 5.23,
+      "rss": 951.2,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "nature_trees_blow_in_the_wind_during_the_2018_nor_easter",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "insufficient_evidence",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.0,
+      "iou": null,
+      "sec": 3.27,
+      "rss": 692.1,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "nature_tropical_storm_debby_100_0185",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "insufficient_evidence",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.0,
+      "iou": null,
+      "sec": 2.56,
+      "rss": 698.5,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "nature_overlooking_driftwood_on_a_late_winter_evening_at",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.012,
+      "iou": null,
+      "sec": 2.78,
+      "rss": 694.6,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "street_usa_tour_2019_p146_miami_gesu_church_bells_ringing",
+      "label": "insufficient_evidence",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "street",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.3042,
+      "iou": null,
+      "sec": 2.5,
+      "rss": 693.9,
+      "duration": 13.6
+    },
+    {
+      "clip_id": "transport_sifflet_141_r_420_savoie",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "potential_mismatch",
+      "domain": "transport",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.1022,
+      "iou": null,
+      "sec": 4.59,
+      "rss": 957.8,
+      "duration": 5.999
+    },
+    {
+      "clip_id": "transport_steam_engine_pulling_into_virginia_city_station",
+      "label": "consistent",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "transport",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.5781,
+      "iou": null,
+      "sec": 2.86,
+      "rss": 714.6,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "swap_animal_labrador_barking_on_command_theora__speech_interview_with_robert_corn_revere_about_the_founda",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "animal",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.3691,
+      "iou": 1.0,
+      "sec": 4.5,
+      "rss": 983.6,
+      "duration": 6.375
+    },
+    {
+      "clip_id": "swap_animal_green_eyed_cat__transport_united_airlines_n69826_737_900er_takeoff_portland",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "animal",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.3686,
+      "iou": 0.20915032679738563,
+      "sec": 1.81,
+      "rss": 703.3,
+      "duration": 7.633
+    },
+    {
+      "clip_id": "swap_animal_a_rooster_of_candi_sari_in_monochrome__transport_united_airlines_n69826_737_900er_takeoff_portland",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "animal",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.3234,
+      "iou": 0.4633333333333333,
+      "sec": 3.01,
+      "rss": 711.8,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "swap_animal_cockerel_crowing__transport_united_airlines_n69826_737_900er_takeoff_portland",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "animal",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.2994,
+      "iou": 0.12422360248447205,
+      "sec": 1.89,
+      "rss": 703.4,
+      "duration": 8.008
+    },
+    {
+      "clip_id": "swap_transport_airplane_takeoff_at_naples_int_i_airport_from_cabi__animal_green_eyed_cat",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "transport",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.5212,
+      "iou": 0.8006644518272426,
+      "sec": 9.64,
+      "rss": 972.2,
+      "duration": 15.015
+    },
+    {
+      "clip_id": "swap_transport_united_airlines_n69826_737_900er_takeoff_portland__animal_green_eyed_cat",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "transport",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.5169,
+      "iou": 0.9333333333333333,
+      "sec": 10.21,
+      "rss": 974.4,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "swap_speech_interview_with_robert_corn_revere_about_the_founda__animal_cockerel_crowing",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "speech",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.4952,
+      "iou": 0.4,
+      "sec": 6.99,
+      "rss": 977.8,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "swap_transport_sifflet_141_r_420_savoie__animal_a_rooster_of_candi_sari_in_monochrome",
+      "label": "potential_mismatch",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "transport",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.1661,
+      "iou": 0.0,
+      "sec": 17.82,
+      "rss": 991.1,
+      "duration": 5.999
+    },
+    {
+      "clip_id": "swap_transport_steam_engine_pulling_into_virginia_city_station__animal_labrador_barking_on_command_theora",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "transport",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.7602,
+      "iou": 0.9333333333333333,
+      "sec": 16.61,
+      "rss": 977.9,
+      "duration": 15.0
+    }
+  ]
+}

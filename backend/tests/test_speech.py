@@ -78,3 +78,47 @@ def test_full_pipeline_transcribes_known_sentence(tmp_path):
     for w in ("good morning", "bus", "city", "tickets"):
         assert w in words
     assert any(sg.speech_text for sg in res.segments)
+
+
+def test_script_share_detects_wrong_script():
+    assert sa.script_share("मैं पेमेंट कर दूंगा", "hi") == 1.0
+    assert sa.script_share("وہ اس دلکی حقدہ نہیں ہے", "hi") == 0.0
+    assert sa.script_share("मैं payment कर दूंगा", "hi") > 0.6  # code-mixed English is fine
+    assert sa.script_share("hello world", "en") == 1.0
+    assert sa.script_share("123 ...", "hi") is None
+
+
+def test_resolve_hindustani():
+    assert sa.resolve_hindustani("ur", "devanagari") == "hi"
+    assert sa.resolve_hindustani("hi", "urdu") == "ur"
+    assert sa.resolve_hindustani("ta", "devanagari") == "ta"
+
+
+def test_chunk_regions_cuts_long_speech_at_quiet_points():
+    wav = (np.random.default_rng(0).normal(0, 0.3, 16000 * 25)).astype(np.float32)
+    wav[int(8.5 * 16000):int(8.7 * 16000)] = 0.0  # a pause inside the search window
+    chunks = sa.chunk_regions(wav, [(0.0, 25.0)])
+    assert all(b - a <= 10.0 + 1e-6 for a, b in chunks)
+    assert chunks[0][1] == pytest.approx(8.55, abs=0.1)
+    assert chunks[0][0] == 0.0 and chunks[-1][1] == 25.0
+    assert all(abs(x[1] - y[0]) < 1e-6 for x, y in zip(chunks, chunks[1:]))
+
+
+def test_hf_key_mapping():
+    from app.models.indic_whisper import hf_to_openai_key as m
+    assert m("model.encoder.layers.3.self_attn.k_proj.weight") == "encoder.blocks.3.attn.key.weight"
+    assert m("model.decoder.layers.0.encoder_attn.out_proj.bias") == "decoder.blocks.0.cross_attn.out.bias"
+    assert m("model.decoder.layers.1.fc2.weight") == "decoder.blocks.1.mlp.2.weight"
+    assert m("model.decoder.embed_tokens.weight") == "decoder.token_embedding.weight"
+    assert m("model.encoder.layer_norm.weight") == "encoder.ln_post.weight"
+    assert m("proj_out.weight") is None
+
+
+HI_CKPT = MODELS / "whisper-hi-small-vasista22.pt"
+
+
+@pytest.mark.skipif(not HI_CKPT.exists(), reason="Hindi checkpoint not converted")
+def test_converted_hindi_checkpoint_matches_openai_architecture():
+    import torch
+    from app.models.indic_whisper import _verify
+    _verify(torch.load(HI_CKPT, map_location="cpu", weights_only=True))

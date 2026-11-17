@@ -108,6 +108,11 @@ class AnalysisOptions(BaseModel):
     whisper_model: Literal["tiny", "base", "small"] = "base"
     transcription_language: str = Field("auto", max_length=8)  # 'auto' or a Whisper code
     transcription_task: Literal["transcribe", "translate"] = "transcribe"
+    # Use Whisper-small checkpoints fine-tuned for Hindi/Tamil/Telugu/Kannada when one of
+    # those languages is detected or chosen (about 970 MB download each, on first use).
+    indic_models: bool = True
+    # Spoken Hindi and Urdu are hard to tell apart; this picks the script for both.
+    hindustani_script: Literal["devanagari", "urdu"] = "devanagari"
 
     @field_validator("transcription_language")
     @classmethod

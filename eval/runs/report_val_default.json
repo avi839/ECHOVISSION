@@ -1,0 +1,883 @@
+{
+  "manifest": "eval\\data\\manifest.csv",
+  "split": "val",
+  "options": {
+    "frame_interval_sec": 0.5,
+    "analysis_window_sec": 1.0,
+    "alignment_tolerance_sec": 0.5,
+    "audio_event_threshold": 0.15,
+    "visual_conf_threshold": 0.35,
+    "mismatch_threshold": 0.45,
+    "consistent_support_threshold": 0.3,
+    "min_audio_salience": 0.2,
+    "transcription": "auto",
+    "whisper_model": "base",
+    "transcription_language": "auto",
+    "transcription_task": "transcribe"
+  },
+  "leakage_groups": [],
+  "echovision": {
+    "n": 27,
+    "accuracy": 0.6296296296296297,
+    "macro_f1": 0.6106934001670843,
+    "mismatch_precision": 0.75,
+    "mismatch_recall": 0.3,
+    "mismatch_f1": 0.4285714285714285,
+    "false_positive_rate": 0.058823529411764705,
+    "per_class": {
+      "consistent": {
+        "precision": 0.6363636363636364,
+        "recall": 0.7,
+        "f1": 0.6666666666666666
+      },
+      "potential_mismatch": {
+        "precision": 0.75,
+        "recall": 0.3,
+        "f1": 0.4285714285714285
+      },
+      "insufficient_evidence": {
+        "precision": 0.5833333333333334,
+        "recall": 1.0,
+        "f1": 0.7368421052631579
+      }
+    },
+    "confusion": {
+      "consistent": {
+        "consistent": 7,
+        "potential_mismatch": 1,
+        "insufficient_evidence": 2
+      },
+      "potential_mismatch": {
+        "consistent": 4,
+        "potential_mismatch": 3,
+        "insufficient_evidence": 3
+      },
+      "insufficient_evidence": {
+        "consistent": 0,
+        "potential_mismatch": 0,
+        "insufficient_evidence": 7
+      }
+    }
+  },
+  "baseline_top_label": {
+    "n": 27,
+    "accuracy": 0.48148148148148145,
+    "macro_f1": 0.46148148148148144,
+    "mismatch_precision": 0.3,
+    "mismatch_recall": 0.3,
+    "mismatch_f1": 0.3,
+    "false_positive_rate": 0.4117647058823529,
+    "per_class": {
+      "consistent": {
+        "precision": 0.5333333333333333,
+        "recall": 0.8,
+        "f1": 0.64
+      },
+      "potential_mismatch": {
+        "precision": 0.3,
+        "recall": 0.3,
+        "f1": 0.3
+      },
+      "insufficient_evidence": {
+        "precision": 1.0,
+        "recall": 0.2857142857142857,
+        "f1": 0.4444444444444445
+      }
+    },
+    "confusion": {
+      "consistent": {
+        "consistent": 8,
+        "potential_mismatch": 2,
+        "insufficient_evidence": 0
+      },
+      "potential_mismatch": {
+        "consistent": 7,
+        "potential_mismatch": 3,
+        "insufficient_evidence": 0
+      },
+      "insufficient_evidence": {
+        "consistent": 0,
+        "potential_mismatch": 5,
+        "insufficient_evidence": 2
+      }
+    }
+  },
+  "by_domain": {
+    "animal": {
+      "n": 2,
+      "accuracy": 0.0,
+      "macro_f1": 0.0,
+      "mismatch_precision": 0.0,
+      "mismatch_recall": 0.0,
+      "mismatch_f1": 0.0,
+      "false_positive_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "potential_mismatch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 1
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 1
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        }
+      }
+    },
+    "street": {
+      "n": 7,
+      "accuracy": 0.7142857142857143,
+      "macro_f1": 0.7111111111111111,
+      "mismatch_precision": 1.0,
+      "mismatch_recall": 0.6666666666666666,
+      "mismatch_f1": 0.8,
+      "false_positive_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1": 0.6666666666666666
+        },
+        "potential_mismatch": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8
+        },
+        "insufficient_evidence": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 2,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 1
+        },
+        "potential_mismatch": {
+          "consistent": 1,
+          "potential_mismatch": 2,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 1
+        }
+      }
+    },
+    "speech": {
+      "n": 8,
+      "accuracy": 0.625,
+      "macro_f1": 0.6444444444444445,
+      "mismatch_precision": 1.0,
+      "mismatch_recall": 0.25,
+      "mismatch_f1": 0.4,
+      "false_positive_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.888888888888889
+        },
+        "potential_mismatch": {
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 4,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 1,
+          "potential_mismatch": 1,
+          "insufficient_evidence": 2
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        }
+      }
+    },
+    "nature": {
+      "n": 5,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "mismatch_precision": 0.0,
+      "mismatch_recall": 0.0,
+      "mismatch_f1": 0.0,
+      "false_positive_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "potential_mismatch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient_evidence": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 5
+        }
+      }
+    },
+    "event": {
+      "n": 1,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "mismatch_precision": 0.0,
+      "mismatch_recall": 0.0,
+      "mismatch_f1": 0.0,
+      "false_positive_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "potential_mismatch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient_evidence": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 1
+        }
+      }
+    },
+    "indoor": {
+      "n": 4,
+      "accuracy": 0.25,
+      "macro_f1": 0.2,
+      "mismatch_precision": 0.0,
+      "mismatch_recall": 0.0,
+      "mismatch_f1": 0.0,
+      "false_positive_rate": 0.5,
+      "per_class": {
+        "consistent": {
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "f1": 0.4
+        },
+        "potential_mismatch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 1,
+          "potential_mismatch": 1,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 2,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        }
+      }
+    }
+  },
+  "by_condition": {
+    "none": {
+      "n": 17,
+      "accuracy": 0.8235294117647058,
+      "macro_f1": 0.849264705882353,
+      "mismatch_precision": 0.0,
+      "mismatch_recall": 0.0,
+      "mismatch_f1": 0.0,
+      "false_positive_rate": 0.058823529411764705,
+      "per_class": {
+        "consistent": {
+          "precision": 1.0,
+          "recall": 0.7,
+          "f1": 0.8235294117647058
+        },
+        "potential_mismatch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient_evidence": {
+          "precision": 0.7777777777777778,
+          "recall": 1.0,
+          "f1": 0.8750000000000001
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 7,
+          "potential_mismatch": 1,
+          "insufficient_evidence": 2
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 7
+        }
+      }
+    },
+    "audio_swap": {
+      "n": 10,
+      "accuracy": 0.3,
+      "macro_f1": 0.4615384615384615,
+      "mismatch_precision": 1.0,
+      "mismatch_recall": 0.3,
+      "mismatch_f1": 0.4615384615384615,
+      "false_positive_rate": null,
+      "per_class": {
+        "consistent": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "potential_mismatch": {
+          "precision": 1.0,
+          "recall": 0.3,
+          "f1": 0.4615384615384615
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 4,
+          "potential_mismatch": 3,
+          "insufficient_evidence": 3
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        }
+      }
+    }
+  },
+  "temporal_iou_mean": 0.11272814632229486,
+  "temporal_iou_clips": 10,
+  "mismatch_score_reliability": [
+    {
+      "bin": "0.0-0.2",
+      "clips": 15,
+      "true_mismatch_rate": 0.2
+    },
+    {
+      "bin": "0.2-0.4",
+      "clips": 5,
+      "true_mismatch_rate": 0.4
+    },
+    {
+      "bin": "0.4-0.6",
+      "clips": 4,
+      "true_mismatch_rate": 0.5
+    },
+    {
+      "bin": "0.6-0.8",
+      "clips": 3,
+      "true_mismatch_rate": 1.0
+    }
+  ],
+  "performance": {
+    "mean_sec_per_clip": 4.727037037037037,
+    "mean_realtime_factor": 0.3392737546234984,
+    "max_peak_rss_mb": 966.4,
+    "note": "Peak RSS is measured inside the analysis process only."
+  },
+  "clips": [
+    {
+      "clip_id": "animal_cat_meowing_into_camera",
+      "label": "consistent",
+      "pred": "insufficient_evidence",
+      "baseline": "consistent",
+      "domain": "animal",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.371,
+      "iou": null,
+      "sec": 6.8,
+      "rss": 557.6,
+      "duration": 12.96
+    },
+    {
+      "clip_id": "street_2_stroke_dirt_bike_engine",
+      "label": "consistent",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "street",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.2193,
+      "iou": null,
+      "sec": 2.29,
+      "rss": 527.4,
+      "duration": 9.276
+    },
+    {
+      "clip_id": "street_mario_kleff_on_the_thailand_dragon_222",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "potential_mismatch",
+      "domain": "street",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.0312,
+      "iou": null,
+      "sec": 2.81,
+      "rss": 577.2,
+      "duration": 14.0
+    },
+    {
+      "clip_id": "speech_edison_speech_1920s",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "speech",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.1276,
+      "iou": null,
+      "sec": 8.15,
+      "rss": 848.3,
+      "duration": 15.015
+    },
+    {
+      "clip_id": "speech_march_for_the_babies_speech_and_interview_with_org",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "speech",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.0295,
+      "iou": null,
+      "sec": 8.19,
+      "rss": 916.6,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "nature_side_view_video_of_kawaida_waterfall_cascading_cia",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.1232,
+      "iou": null,
+      "sec": 1.74,
+      "rss": 668.9,
+      "duration": 6.23
+    },
+    {
+      "clip_id": "nature_thunderstorm_in_onex_20062013_the_street",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.1953,
+      "iou": null,
+      "sec": 2.89,
+      "rss": 695.9,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "nature_lightning_storm_in_rolla",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.0245,
+      "iou": null,
+      "sec": 2.86,
+      "rss": 700.1,
+      "duration": 15.015
+    },
+    {
+      "clip_id": "event_fireworks_naperville_2022",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "insufficient_evidence",
+      "domain": "event",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.0,
+      "iou": null,
+      "sec": 3.93,
+      "rss": 689.7,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "nature_from_the_mountain_high_the_forest_stretches_like_a",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.164,
+      "iou": null,
+      "sec": 5.71,
+      "rss": 942.4,
+      "duration": 12.557
+    },
+    {
+      "clip_id": "nature_okanagan_wila_wafting_on_branches_in_freezing_fog",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "insufficient_evidence",
+      "domain": "nature",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.0,
+      "iou": null,
+      "sec": 2.89,
+      "rss": 720.8,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "street_kazansky_bogoroditsky_monastery_bell_ringing_2022",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "street",
+      "conditions": [],
+      "group": "ambiguous",
+      "max_mismatch": 0.0082,
+      "iou": null,
+      "sec": 3.01,
+      "rss": 755.3,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "speech_lee_kuan_yew_s_press_conference_on_9_aug_1965",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "speech",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.2285,
+      "iou": null,
+      "sec": 9.92,
+      "rss": 966.4,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "speech_press_conference_slovenian_sgp",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "speech",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.0275,
+      "iou": null,
+      "sec": 8.26,
+      "rss": 779.8,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "street_city_bus_man_sg_220_engine",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "street",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.031,
+      "iou": null,
+      "sec": 3.04,
+      "rss": 523.3,
+      "duration": 15.015
+    },
+    {
+      "clip_id": "indoor_hunt_and_peck_typing_monkeytype_benchmark",
+      "label": "consistent",
+      "pred": "potential_mismatch",
+      "baseline": "consistent",
+      "domain": "indoor",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.5122,
+      "iou": null,
+      "sec": 3.0,
+      "rss": 527.8,
+      "duration": 15.015
+    },
+    {
+      "clip_id": "indoor_typing_example",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "indoor",
+      "conditions": [],
+      "group": "matched",
+      "max_mismatch": 0.5173,
+      "iou": null,
+      "sec": 3.24,
+      "rss": 554.5,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "swap_animal_cat_meowing_into_camera__speech_lee_kuan_yew_s_press_conference_on_9_aug_1965",
+      "label": "potential_mismatch",
+      "pred": "insufficient_evidence",
+      "baseline": "consistent",
+      "domain": "animal",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.2056,
+      "iou": 0.0,
+      "sec": 8.59,
+      "rss": 787.4,
+      "duration": 12.9
+    },
+    {
+      "clip_id": "swap_street_2_stroke_dirt_bike_engine__indoor_typing_example",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "consistent",
+      "domain": "street",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.6845,
+      "iou": 0.3279569892473118,
+      "sec": 2.56,
+      "rss": 470.5,
+      "duration": 9.276
+    },
+    {
+      "clip_id": "swap_street_mario_kleff_on_the_thailand_dragon_222__speech_edison_speech_1920s",
+      "label": "potential_mismatch",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "street",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.128,
+      "iou": 0.0,
+      "sec": 7.34,
+      "rss": 738.5,
+      "duration": 13.9
+    },
+    {
+      "clip_id": "swap_speech_edison_speech_1920s__animal_cat_meowing_into_camera",
+      "label": "potential_mismatch",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "speech",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.5715,
+      "iou": 0.0,
+      "sec": 3.6,
+      "rss": 561.4,
+      "duration": 15.015
+    },
+    {
+      "clip_id": "swap_speech_march_for_the_babies_speech_and_interview_with_org__indoor_hunt_and_peck_typing_monkeytype_benchmark",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "consistent",
+      "domain": "speech",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.688,
+      "iou": 0.5966666666666667,
+      "sec": 3.37,
+      "rss": 490.6,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "swap_speech_lee_kuan_yew_s_press_conference_on_9_aug_1965__street_city_bus_man_sg_220_engine",
+      "label": "potential_mismatch",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "speech",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.3871,
+      "iou": 0.0,
+      "sec": 3.94,
+      "rss": 524.8,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "swap_speech_press_conference_slovenian_sgp__street_2_stroke_dirt_bike_engine",
+      "label": "potential_mismatch",
+      "pred": "insufficient_evidence",
+      "baseline": "potential_mismatch",
+      "domain": "speech",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.1776,
+      "iou": 0.0,
+      "sec": 4.27,
+      "rss": 487.1,
+      "duration": 15.0
+    },
+    {
+      "clip_id": "swap_street_city_bus_man_sg_220_engine__indoor_typing_example",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "street",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.7115,
+      "iou": 0.2026578073089701,
+      "sec": 3.5,
+      "rss": 493.7,
+      "duration": 15.015
+    },
+    {
+      "clip_id": "swap_indoor_hunt_and_peck_typing_monkeytype_benchmark__animal_cat_meowing_into_camera",
+      "label": "potential_mismatch",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "indoor",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.502,
+      "iou": 0.0,
+      "sec": 3.45,
+      "rss": 490.5,
+      "duration": 15.015
+    },
+    {
+      "clip_id": "swap_indoor_typing_example__speech_march_for_the_babies_speech_and_interview_with_org",
+      "label": "potential_mismatch",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "indoor",
+      "conditions": [
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.1084,
+      "iou": 0.0,
+      "sec": 8.28,
+      "rss": 767.8,
+      "duration": 15.0
+    }
+  ]
+}

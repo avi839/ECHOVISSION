@@ -58,9 +58,15 @@ def main() -> None:
             "source": f"video:{v.clip_id} audio:{a.clip_id}", "source_group": v.source_group,
             "license": "derived; inherits source licences", "mismatch_intervals": f"0-{float(dur):.2f}",
             "notes": "synthetic audio swap",
+            "label_basis": "constructed: audio from a clip of another domain",
+            "label_verified": "by construction", "query": "",
         })
+    # Append using the manifest's own header so extra columns (licence, review
+    # status, ...) stay aligned.
+    with open(args.manifest, newline="", encoding="utf-8") as fh:
+        header = next(csv.reader(fh))
     with open(args.manifest, "a", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=MANIFEST_FIELDS)
+        w = csv.DictWriter(fh, fieldnames=header, extrasaction="ignore", restval="")
         for r in new_rows:
             w.writerow(r)
     print(f"Added {len(new_rows)} swapped clips to {args.manifest}")

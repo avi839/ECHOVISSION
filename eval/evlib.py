@@ -53,6 +53,8 @@ def load_manifest(path: Path, split: str | None = None) -> list[Clip]:
     clips = []
     with open(path, newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
+            if (row.get("exclude_reason") or "").strip():
+                continue  # removed during review; reason kept in the manifest
             if split and row["split"] != split:
                 continue
             if row["label"] not in CLASSES:

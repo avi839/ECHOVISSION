@@ -50,6 +50,13 @@ Analyse a file without the UI:
 - Timestamp alignment with a configurable tolerance and A/V start-offset correction.
 - A custom fusion engine with off-screen priors, scene context, "not visually groundable" handling,
   conflict detection and media-quality penalties.
+- Indian languages: when Hindi, Tamil, Telugu or Kannada is detected or chosen, EchoVision switches
+  to a Whisper-small checkpoint fine-tuned for that language by the IIT Madras Speech Lab
+  ([vasista22](https://huggingface.co/vasista22), Apache-2.0). The checkpoint is converted once into
+  openai-whisper format, with every tensor name and shape checked. Speech detected as Urdu is
+  written in Devanagari unless the Settings say otherwise, because spoken Hindi and Urdu are very
+  close. Lines written mostly in the wrong script are flagged `wrong_script`.
+  Measured results: [docs/evaluation.md](docs/evaluation.md).
 - Speech-to-text with Whisper, run locally. By default it only runs when YAMNet hears speech, and only on
   those regions. Lines get Whisper's own confidence signals and are flagged when they are low-confidence,
   possibly not speech, repetitive, or spoken over loud music. The transcript is evidence only and never
@@ -110,12 +117,21 @@ Scripts are in `eval/` and run with the backend venv's Python.
 
 Inference results are cached in `eval/runs/cache/`, so tuning only re-runs the fusion step.
 
-**Current status:** the pipeline has only been run on four synthetic smoke-test clips
-(`eval/samples/`, still images with swapped audio). All four were classified correctly, but that
-says nothing about real-world accuracy. The blueprint's pilot dataset (60 clips) has not been collected yet.
+**Current status:** a 57-clip pilot set (19 matched, 19 audio-swap mismatches, 19 ambiguous)
+built from openly licensed Wikimedia Commons videos has been evaluated. Full results, error
+analysis and caveats are in [docs/evaluation.md](docs/evaluation.md). In short, on the 30-clip
+held-out test split:
 
-Measured on the dev laptop (i5-12450HX, CPU only), for 4-7 s clips at the default 0.5 s frame
-interval: about 1.6-3.5 s per clip and 350-510 MB peak worker RAM. Most of that time is YOLO.
+- Tuned EchoVision reaches macro F1 0.64 (95% CI 0.45-0.80). The top-label baseline reaches 0.63,
+  so **there is no measurable difference** on this small set.
+- With default thresholds, EchoVision wrongly flags 9.5% of non-mismatch clips, against 47.6% for
+  the baseline. It catches 44% of the swaps.
+- Labels are weak (picture checked, audio not listened to). The mismatches are synthetic audio swaps.
+- This is a pilot, not a claim about arbitrary videos.
+
+Measured on the dev laptop (i5-12450HX, CPU only): 15 s clips take about 5 s on average,
+including Whisper `base` (peak worker RAM about 1 GB). With a fine-tuned Indic speech model, a 66 s
+Hindi clip took 100 s in total (87 s of it speech-to-text), with about 2 GB peak RAM.
 
 ## Limitations
 
@@ -128,11 +144,13 @@ interval: about 1.6-3.5 s per clip and 350-510 MB peak worker RAM. Most of that 
 - On the development machine, TensorFlow is blocked by Windows Application Control. YAMNet
   therefore runs as a PyTorch port. It produces the expected labels on Google's sample files but has
   not been compared numerically with the TensorFlow original.
-- Speech-to-text accuracy has not been measured. A synthetic English sentence came back word for word;
-  on a real clip with background music the `base` model produced "virtual trion with Fidik" for what was
-  likely "virtual try-on with <brand>". Expect word errors with music, accents, overlapping voices and
-  non-English speech (Tamil, Hindi and other Indian languages are untested). The PDF cannot shape
-  complex scripts; the workspace and JSON show the exact text.
+- Speech-to-text was measured on 10 FLEURS read sentences per language (see docs/evaluation.md).
+  Real videos with music, crowds or overlapping voices are worse: shayari spoken over music came out
+  partly garbled even with the fine-tuned Hindi model. Malayalam, Bengali, Marathi and other Indian
+  languages without a fine-tuned checkpoint fall back to the general model, which is weak for them.
+  The PDF cannot shape complex scripts; the workspace and JSON show the exact text.
+- Fine-tuned Indic models are about 970 MB each and need about 2 GB of RAM while running. On an
+  8 GB machine, close other heavy apps before analysing long Indian-language clips.
 - `faster-whisper` would be lighter, but its ctranslate2 DLL is also blocked by Application Control
   on the dev machine, so the PyTorch `openai-whisper` package is used.
 - CLIP (optional in the blueprint) is not implemented.

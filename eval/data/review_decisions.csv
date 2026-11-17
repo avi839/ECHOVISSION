@@ -1,0 +1,12 @@
+clip_id,decision,reason
+animal_barking_dog_reaction,exclude,"wrong subject: chemistry demo of the 'barking dog' reaction, no dog"
+animal_93,exclude,"wrong subject: chemistry demo, no dog"
+animal_burt_gillett_and_tom_palmer_rainbow_parade_molly_m,exclude,"cartoon title cards in the sampled 15 s, no cow; duplicate clip id"
+animal_lisa_murkowski_neighs_on_the_floor_of_the_senate,exclude,"a person imitating a horse; label would be ambiguous"
+street_police_bodycam_footage_of_shootout_with_driver_in,exclude,"graphic content (shooting); unsuitable for the pilot set"
+animal_duck_and_cover_1951,exclude,"wrong subject: 1951 cartoon turtle, no duck"
+animal_duck_and_cover_1951_bert_the_turtle,exclude,"wrong subject: 1951 cartoon turtle, no duck"
+animal_bodycam_shows_police_rescue_tiny_puppy_locked_in_h,exclude,"no puppy visible in the sampled 15 s (car interior)"
+animal_adorable_animals_enjoying_a_belly_rub_compilation,exclude,"squirrel, not a dog; not a COCO class"
+speech_cynhadledd_i_r_wasg_press_conference_17_02_2021,exclude,"'broadcast starting shortly' title card for the whole clip"
+street_02342_lockheed_martin_bus_to_mars_long_form_final,exclude,"interviews, no bus; off-intent for the query"

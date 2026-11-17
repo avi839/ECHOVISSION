@@ -7,6 +7,7 @@ const FLAG_TEXT = {
   possible_no_speech: 'may not be speech',
   repetitive_text: 'repetitive output (possible hallucination)',
   overlaps_music: 'spoken over loud music',
+  wrong_script: 'mostly in an unexpected script (likely garbled)',
 }
 
 // Time-synced transcript: the current line is highlighted and clicking a line seeks the video.
@@ -47,6 +48,14 @@ export default function TranscriptPanel({ transcript, time, onSeek }) {
       )}
       {transcript?.status === 'completed' && segs.length === 0 && (
         <p className="text-sm text-ink-400">Whisper ran on the speech regions but produced no text.</p>
+      )}
+
+      {transcript?.notes?.length > 0 && (
+        <ul className="mb-2 space-y-1">
+          {transcript.notes.map((n) => (
+            <li key={n} className="flex gap-1.5 text-xs text-ink-400"><Info size={12} className="mt-0.5 shrink-0 text-brand-400" />{n}</li>
+          ))}
+        </ul>
       )}
 
       {segs.length > 0 && (

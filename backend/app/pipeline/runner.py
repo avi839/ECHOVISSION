@@ -11,7 +11,7 @@ import numpy as np
 import psutil
 
 from app.config import AnalysisOptions, Settings
-from app.models import loaders
+from app.models import indic_whisper, loaders
 from app.pipeline import (alignment, audio_analyzer, fusion, media, speech_analyzer,
                           visual_analyzer)
 from app.pipeline.ontology import load_ontology
@@ -273,12 +273,62 @@ def _speech_to_text(wav, audio_events, duration, settings: Settings, opts: Analy
     else:
         regions = [(0.0, round(duration, 2))]
     progress("speech_to_text", 0.24)
+    model = None
     try:
-        model = speech_analyzer.load_whisper(opts.whisper_model, settings.models_dir)
+        sa = speech_analyzer
+        regions = sa.clamp_regions(wav, regions)
+        if not regions:
+            return Transcript(status="skipped", reason="Speech regions fall outside the audio track.")
+        notes: list[str] = []
+        model = sa.load_whisper(opts.whisper_model, settings.models_dir)
+        stock_name = f"openai-whisper {opts.whisper_model} (local, CPU)"
+        # 1. language: forced by the user, or detected by the stock model
+        detected = None
+        if opts.transcription_language == "auto":
+            code, p = sa._detect_language(model, wav, regions[0])
+            mapped = sa.resolve_hindustani(code, opts.hindustani_script)
+            if mapped != code:
+                notes.append(f"Detected '{code}'; Hindi and Urdu sound alike, so the "
+                             f"{opts.hindustani_script.title()} script setting was applied.")
+            detected = (mapped, p)
+            lang = mapped
+        else:
+            lang = opts.transcription_language  # an explicit choice is never overridden
+        lang_arg = lang if opts.transcription_language != "auto" else "auto"
+        # 2. language-specific checkpoint for supported Indian languages
+        use_indic = (opts.indic_models and lang in indic_whisper.INDIC_MODELS
+                     and opts.transcription_task == "transcribe")
+        if use_indic:
+            try:
+                progress("speech_to_text", 0.26)
+                path = indic_whisper.ensure_checkpoint(lang, settings.models_dir)
+                model = None
+                loaders.release()
+                import whisper
+                model = whisper.load_model(str(path), device="cpu")
+                progress("speech_to_text", 0.28)
+                tr = sa.transcribe(model, f"{indic_whisper.INDIC_MODELS[lang]} (Whisper-small "
+                                   "fine-tuned, local, CPU)", wav, regions, lang_arg,
+                                   "transcribe", chunked=True, detected=detected)
+                tr.notes = notes + ["Transcribed with a model fine-tuned for this language. "
+                                    "Line times are speech chunks of up to 10 s."]
+                sa.flag_music_overlap(tr, audio_events)
+                return tr
+            except Exception as exc:  # noqa: BLE001 - fall back to the stock model
+                notes.append(f"Language-specific model unavailable ({type(exc).__name__}); "
+                             "used the general model, which is much less accurate here.")
+                if model is None:
+                    model = sa.load_whisper(opts.whisper_model, settings.models_dir)
+        elif lang in indic_whisper.INDIC_MODELS and opts.transcription_task == "translate":
+            notes.append("Translation uses the general model; expect weak results for this language.")
+        elif lang in sa.WEAK_LANGS:
+            notes.append(f"The general Whisper {opts.whisper_model} model is weak for this "
+                         "language; treat the text as rough.")
         progress("speech_to_text", 0.28)
-        tr = speech_analyzer.transcribe(model, opts.whisper_model, wav, regions,
-                                        opts.transcription_language, opts.transcription_task)
-        speech_analyzer.flag_music_overlap(tr, audio_events)
+        tr = sa.transcribe(model, stock_name, wav, regions, lang_arg, opts.transcription_task,
+                           detected=detected)
+        tr.notes = notes
+        sa.flag_music_overlap(tr, audio_events)
         return tr
     except Exception as exc:  # noqa: BLE001 - optional module
         return Transcript(status="failed",

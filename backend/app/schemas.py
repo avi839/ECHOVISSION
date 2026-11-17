@@ -79,6 +79,7 @@ class Transcript(BaseModel):
     language_name: Optional[str] = None
     language_probability: Optional[float] = None
     language_forced: bool = False
+    notes: list[str] = Field(default_factory=list)
     segments: list[TranscriptSegment] = Field(default_factory=list)
     text: str = ""
     processing_sec: float = 0.0

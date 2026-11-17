@@ -30,6 +30,9 @@ LOGPROB_LOW = -1.0        # Whisper's default logprob_threshold
 NO_SPEECH_HIGH = 0.6      # Whisper's default no_speech_threshold
 COMPRESSION_HIGH = 2.4    # Whisper's default compression_ratio_threshold
 SPEECH_CATEGORIES = {"speech"}
+# Languages where stock base/small measured WER > 50% on FLEURS (eval/stt_eval.py)
+# or which share those scripts and have similar training-data coverage.
+WEAK_LANGS = {"hi", "ur", "ta", "te", "kn", "ml", "bn", "mr", "gu", "pa", "or", "as", "ne", "si"}
 
 
 def speech_regions(events: list[Event], duration: float,
@@ -53,6 +56,78 @@ def load_whisper(name: str, models_dir):
     return whisper.load_model(name, device="cpu", download_root=str(models_dir))
 
 
+# Unicode blocks of the script each language is normally written in.
+SCRIPTS = {
+    "hi": [(0x0900, 0x097F)], "mr": [(0x0900, 0x097F)], "ne": [(0x0900, 0x097F)],
+    "sa": [(0x0900, 0x097F)], "bn": [(0x0980, 0x09FF)], "as": [(0x0980, 0x09FF)],
+    "pa": [(0x0A00, 0x0A7F)], "gu": [(0x0A80, 0x0AFF)], "or": [(0x0B00, 0x0B7F)],
+    "ta": [(0x0B80, 0x0BFF)], "te": [(0x0C00, 0x0C7F)], "kn": [(0x0C80, 0x0CFF)],
+    "ml": [(0x0D00, 0x0D7F)], "si": [(0x0D80, 0x0DFF)],
+    "ur": [(0x0600, 0x06FF), (0x0750, 0x077F), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF)],
+    "ar": [(0x0600, 0x06FF)], "fa": [(0x0600, 0x06FF)],
+    "ru": [(0x0400, 0x04FF)], "uk": [(0x0400, 0x04FF)],
+    "zh": [(0x4E00, 0x9FFF)], "ja": [(0x3040, 0x30FF), (0x4E00, 0x9FFF)], "ko": [(0xAC00, 0xD7AF)],
+}
+LATIN = [(0x0041, 0x024F)]
+SCRIPT_MIN_SHARE = 0.6
+
+
+def script_share(text: str, lang: str) -> float | None:
+    """Share of letters written in the language's own script (Latin counts for Latin-script
+    languages; for others, Latin letters count as half because code-mixed English words are
+    common in Indian speech). Returns None when there are no letters or the script is unknown."""
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return None
+    ranges = SCRIPTS.get(lang)
+    if ranges is None:  # Latin-script language (en, fr, de, ...)
+        ranges = LATIN
+        latin_weight = 1.0
+    else:
+        latin_weight = 0.5
+
+    def score(c: str) -> float:
+        o = ord(c)
+        if any(a <= o <= b for a, b in ranges):
+            return 1.0
+        if any(a <= o <= b for a, b in LATIN):
+            return latin_weight
+        return 0.0
+    return sum(score(c) for c in letters) / len(letters)
+
+
+def resolve_hindustani(lang: str, preference: str) -> str:
+    """Spoken Hindi and Urdu are very close and Whisper's language ID mixes them up.
+    The script is the user's choice, so map the detected code to the preferred one."""
+    if lang in ("hi", "ur"):
+        return "hi" if preference == "devanagari" else "ur"
+    return lang
+
+
+def chunk_regions(wav: np.ndarray, regions: list[tuple[float, float]], max_len: float = 10.0,
+                  search: float = 3.0) -> list[tuple[float, float]]:
+    """Split speech regions into chunks of at most `max_len` seconds, cutting at the
+    quietest 100 ms frame within the last `search` seconds of each chunk.
+    Used for fine-tuned checkpoints that do not emit timestamp tokens."""
+    out: list[tuple[float, float]] = []
+    hop = SAMPLE_RATE // 10
+    for a, b in regions:
+        t = a
+        while b - t > max_len:
+            lo, hi = t + max_len - search, t + max_len
+            seg = wav[int(lo * SAMPLE_RATE):int(hi * SAMPLE_RATE)]
+            n = len(seg) // hop
+            if n == 0:
+                break
+            energy = (seg[:n * hop].reshape(n, hop).astype(np.float64) ** 2).mean(axis=1)
+            cut = round(lo + 0.1 * int(energy.argmin()) + 0.05, 2)
+            out.append((round(t, 2), cut))
+            t = cut
+        if b - t > 0.2:
+            out.append((round(t, 2), round(b, 2)))
+    return out
+
+
 def _detect_language(model, wav: np.ndarray, region: tuple[float, float]) -> tuple[str, float]:
     import whisper
 
@@ -64,50 +139,87 @@ def _detect_language(model, wav: np.ndarray, region: tuple[float, float]) -> tup
     return code, float(probs[code])
 
 
-def transcribe(model, model_name: str, wav: np.ndarray, regions: list[tuple[float, float]],
-               language: str = "auto", task: str = "transcribe") -> Transcript:
-    t0 = time.perf_counter()
-    langs = whisper_languages()
+def clamp_regions(wav: np.ndarray, regions: list[tuple[float, float]]) -> list[tuple[float, float]]:
     # Whisper's clip_timestamps loop never terminates if a clip ends past the
     # audio, so clamp every region to the real audio length.
     audio_end = round(len(wav) / SAMPLE_RATE - 0.02, 2)
-    regions = [(a, min(b, audio_end)) for a, b in regions if a < audio_end - 0.2]
+    return [(a, min(b, audio_end)) for a, b in regions if a < audio_end - 0.2]
+
+
+DECODE = dict(fp16=False, condition_on_previous_text=False,
+              temperature=(0.0, 0.2, 0.4, 0.6, 0.8, 1.0),
+              compression_ratio_threshold=COMPRESSION_HIGH, logprob_threshold=LOGPROB_LOW,
+              no_speech_threshold=NO_SPEECH_HIGH)
+
+
+def _make_segment(i: int, start: float, end: float, text: str, lp: float, nsp: float, cr: float,
+                  lang: str) -> TranscriptSegment:
+    flags = []
+    if lp < LOGPROB_LOW:
+        flags.append("low_avg_logprob")
+    if nsp > NO_SPEECH_HIGH:
+        flags.append("possible_no_speech")
+    if cr > COMPRESSION_HIGH:
+        flags.append("repetitive_text")
+    share = script_share(text, lang)
+    if share is not None and share < SCRIPT_MIN_SHARE:
+        flags.append("wrong_script")
+    return TranscriptSegment(
+        id=i, start=round(start, 2), end=round(end, 2), text=text,
+        avg_logprob=round(lp, 3), no_speech_prob=round(nsp, 3), compression_ratio=round(cr, 2),
+        confidence=round(math.exp(lp), 3), low_confidence=bool(flags), flags=flags)
+
+
+def transcribe(model, model_name: str, wav: np.ndarray, regions: list[tuple[float, float]],
+               language: str = "auto", task: str = "transcribe", *, chunked: bool = False,
+               detected: tuple[str, float] | None = None) -> Transcript:
+    """Transcribe speech regions.
+
+    chunked=False: one Whisper pass with clip_timestamps (stock models, which
+    emit segment timestamps). chunked=True: regions are cut into <=10 s chunks at
+    quiet points and each chunk is decoded without timestamps (fine-tuned
+    checkpoints, which lost timestamp prediction during fine-tuning).
+    """
+    t0 = time.perf_counter()
+    langs = whisper_languages()
+    regions = clamp_regions(wav, regions)
     if not regions:
         return Transcript(status="skipped", reason="Speech regions fall outside the audio track.")
     forced = language != "auto"
     if forced:
         lang, lang_p = language, None
+    elif detected:
+        lang, lang_p = detected
     else:
         lang, lang_p = _detect_language(model, wav, regions[0])
-    clip_ts = ",".join(f"{x:.2f}" for r in regions for x in r)
-    out = model.transcribe(
-        wav.astype(np.float32), language=lang, task=task, fp16=False, verbose=None,
-        condition_on_previous_text=False, clip_timestamps=clip_ts,
-        temperature=(0.0, 0.2, 0.4, 0.6, 0.8, 1.0),
-        compression_ratio_threshold=COMPRESSION_HIGH, logprob_threshold=LOGPROB_LOW,
-        no_speech_threshold=NO_SPEECH_HIGH,
-    )
+    wav = wav.astype(np.float32)
     segs: list[TranscriptSegment] = []
-    for s in out.get("segments", []):
-        text = s["text"].strip()
-        if not text:
-            continue
-        flags = []
-        if s["avg_logprob"] < LOGPROB_LOW:
-            flags.append("low_avg_logprob")
-        if s["no_speech_prob"] > NO_SPEECH_HIGH:
-            flags.append("possible_no_speech")
-        if s["compression_ratio"] > COMPRESSION_HIGH:
-            flags.append("repetitive_text")
-        segs.append(TranscriptSegment(
-            id=len(segs), start=round(float(s["start"]), 2), end=round(float(s["end"]), 2),
-            text=text, avg_logprob=round(float(s["avg_logprob"]), 3),
-            no_speech_prob=round(float(s["no_speech_prob"]), 3),
-            compression_ratio=round(float(s["compression_ratio"]), 2),
-            confidence=round(math.exp(float(s["avg_logprob"])), 3),
-            low_confidence=bool(flags), flags=flags))
+    if not chunked:
+        clip_ts = ",".join(f"{x:.2f}" for r in regions for x in r)
+        out = model.transcribe(wav, language=lang, task=task, verbose=None, clip_timestamps=clip_ts,
+                               **DECODE)
+        for s in out.get("segments", []):
+            text = s["text"].strip()
+            if text:
+                segs.append(_make_segment(len(segs), float(s["start"]), float(s["end"]), text,
+                                          float(s["avg_logprob"]), float(s["no_speech_prob"]),
+                                          float(s["compression_ratio"]), lang))
+    else:
+        for a, b in chunk_regions(wav, regions):
+            piece = wav[int(a * SAMPLE_RATE):int(b * SAMPLE_RATE)]
+            out = model.transcribe(piece, language=lang, task=task, verbose=None,
+                                   without_timestamps=True, **DECODE)
+            parts = [s for s in out.get("segments", []) if s["text"].strip()]
+            if not parts:
+                continue
+            text = " ".join(s["text"].strip() for s in parts)
+            segs.append(_make_segment(
+                len(segs), a, b, text,
+                float(np.mean([s["avg_logprob"] for s in parts])),
+                float(max(s["no_speech_prob"] for s in parts)),
+                float(max(s["compression_ratio"] for s in parts)), lang))
     return Transcript(
-        status="completed", model=f"openai-whisper {model_name} (local, CPU)", task=task,
+        status="completed", model=model_name, task=task,
         language=lang, language_name=langs.get(lang, lang).title(),
         language_probability=None if lang_p is None else round(lang_p, 3),
         language_forced=forced, segments=segs, text=" ".join(s.text for s in segs),
