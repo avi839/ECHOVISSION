@@ -26,6 +26,14 @@ export const api = {
   job: (id) => request(`/jobs/${id}`),
   results: (id) => request(`/jobs/${id}/results`),
   deleteJob: (id) => request(`/jobs/${id}`, { method: 'DELETE' }),
+  translationLanguages: () => request('/translation/languages'),
+  translations: (id) => request(`/jobs/${id}/translations`),
+  translate: (id, target) =>
+    request(`/jobs/${id}/translations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target }),
+    }),
   feedback: (id, body) =>
     request(`/jobs/${id}/feedback`, {
       method: 'POST',

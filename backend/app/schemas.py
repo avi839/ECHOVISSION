@@ -160,6 +160,46 @@ class MediaInfo(BaseModel):
     av_start_offset: float = 0.0  # audio start - video start (sync offset)
 
 
+class ObjectScene(BaseModel):
+    """An interval in which the set and number of visible objects stays the same."""
+
+    index: int
+    start_time: float
+    end_time: float
+    counts: dict[str, int]           # typical (median, smoothed) count per class
+    peak_counts: dict[str, int]      # highest raw count in any single frame of the scene
+    mean_confidence: dict[str, float]
+    total_objects: int
+    appeared: list[str]              # classes not present in the previous scene
+    disappeared: list[str]           # classes present before, gone now
+    count_changes: dict[str, list[int]]  # label -> [previous count, new count]
+    keyframe: str
+    keyframe_time: float
+    frames: int
+
+
+class ObjectClassSummary(BaseModel):
+    label: str
+    max_at_once: int        # most detections of this class in one frame
+    typical_max: int        # max of the smoothed count (robust to one-frame spikes)
+    first_seen: float
+    last_seen: float
+    seconds_present: float
+    frames_seen: int
+    mean_confidence: float
+    brief_only: bool        # only seen in isolated single frames; may be a false detection
+
+
+class ObjectReport(BaseModel):
+    scenes: list[ObjectScene]
+    classes: list[ObjectClassSummary]
+    frames_analysed: int
+    interval_sec: float
+    note: str = ("Counts are YOLO detections per sampled frame. The same object in different "
+                 "scenes is not recognised as the same individual, so 'max at once' is a lower "
+                 "bound on distinct objects, not an exact count of unique individuals.")
+
+
 class AnalysisResult(BaseModel):
     job_id: str
     status: JobStatus
@@ -172,6 +212,7 @@ class AnalysisResult(BaseModel):
     events: list[Event]
     audio_timeline: list[AudioFrameScores]
     transcript: Optional[Transcript] = None  # None for results created before STT existed
+    object_report: Optional[ObjectReport] = None  # None for results created before this feature
     sampled_frames: list[dict[str, Any]]
     summary: dict[str, Any]
     models: dict[str, str]

@@ -10,6 +10,7 @@ import EvidenceInspector from '../components/EvidenceInspector'
 import AudioChart from '../components/AudioChart'
 import SummaryPanel from '../components/SummaryPanel'
 import TranscriptPanel from '../components/TranscriptPanel'
+import ObjectReportPanel from '../components/ObjectReportPanel'
 import { EASE, Reveal } from '../components/motion'
 import { OUTCOMES, STAGES } from '../lib/format'
 
@@ -153,7 +154,8 @@ function Workspace({ job }) {
               ))}
             </div>
           )}
-          <Reveal delay={0.08}><TranscriptPanel transcript={res.transcript} time={time} onSeek={(t) => seek(t)} /></Reveal>
+          <Reveal delay={0.08}><TranscriptPanel jobId={job.job_id} transcript={res.transcript} time={time} onSeek={(t) => seek(t)} /></Reveal>
+          <Reveal delay={0.09}><ObjectReportPanel jobId={job.job_id} report={res.object_report} time={time} onSeek={(t) => seek(t)} /></Reveal>
           <Reveal delay={0.1}><Timeline result={res} time={time} selected={selected} active={activeSeg} onSeek={seek} /></Reveal>
           <Reveal><AudioChart result={res} time={time} onSeek={(t) => seek(t)} /></Reveal>
         </div>

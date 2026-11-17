@@ -47,13 +47,47 @@ class JobQueue:
     def submit(self, job_id: str) -> None:
         self._q.put(job_id)
 
+    def submit_translation(self, job_id: str, lang: str) -> None:
+        """Translations share the single worker slot, so a translation model and an
+        analysis never occupy RAM at the same time."""
+        self._q.put(f"translate:{job_id}:{lang}")
+
     def pending(self) -> int:
         return self._q.qsize()
+
+    def _run_translation(self, job_id: str, lang: str) -> None:
+        from app.translate_worker import write_status
+        log_path = self.settings.processed_dir / job_id / "translations" / f"{lang}.log"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with open(log_path, "ab") as lf:
+                self._current = subprocess.Popen(
+                    [sys.executable, "-m", "app.translate_worker", job_id, lang],
+                    cwd=str(BACKEND_DIR), stdout=lf, stderr=subprocess.STDOUT)
+                try:
+                    code = self._current.wait(timeout=self.settings.job_timeout_sec)
+                except subprocess.TimeoutExpired:
+                    self._current.kill()
+                    code = -1
+            if code != 0:
+                p = self.settings.processed_dir / job_id / "translations" / f"{lang}.status.json"
+                if not p.exists() or '"failed"' not in p.read_text(encoding="utf-8"):
+                    write_status(job_id, lang, status="failed", stage="failed", progress=0.0,
+                                 error=f"Translation worker exited with code {code}.")
+        finally:
+            self._current = None
 
     def _loop(self) -> None:
         while not self._stop.is_set():
             job_id = self._q.get()
             if not job_id or self._stop.is_set():
+                continue
+            if job_id.startswith("translate:"):
+                _, jid, lang = job_id.split(":", 2)
+                try:
+                    self._run_translation(jid, lang)
+                except Exception:  # noqa: BLE001
+                    log.exception("translation %s %s failed", jid, lang)
                 continue
             job = self.db.get_job(job_id)
             if not job or job["status"] != "queued":

@@ -12,8 +12,8 @@ import psutil
 
 from app.config import AnalysisOptions, Settings
 from app.models import indic_whisper, loaders
-from app.pipeline import (alignment, audio_analyzer, fusion, media, speech_analyzer,
-                          visual_analyzer)
+from app.pipeline import (alignment, audio_analyzer, fusion, media, object_report,
+                          speech_analyzer, visual_analyzer)
 from app.pipeline.ontology import load_ontology
 from app.schemas import AnalysisResult, JobStatus, Outcome, QualityFlags, Transcript
 
@@ -191,6 +191,10 @@ def analyze_video(video_path: Path, work_dir: Path, settings: Settings,
         seg.speech_text = speech_analyzer.text_for_interval(transcript, seg.start_time,
                                                             seg.end_time)
     mark("annotate", s)
+    s = time.perf_counter()
+    objects = object_report.build_object_report(frames, dets, opts.frame_interval_sec,
+                                                info.duration)
+    mark("object_report", s)
 
     outcome_counts = {o.value: sum(d.outcome == o for d in decisions) for o in Outcome}
     summary = {
@@ -216,7 +220,7 @@ def analyze_video(video_path: Path, work_dir: Path, settings: Settings,
                   "reasons": d.reasons, "quality_issues": d.quality.issues}
                  for d in decisions],
         events=audio_events + visual_events, audio_timeline=audio_timeline,
-        transcript=transcript,
+        transcript=transcript, object_report=objects,
         sampled_frames=[{"index": f.index, "timestamp": f.timestamp, "file": f.path.name,
                          "detections": [d.model_dump() for d in det_by_frame[f.index]]}
                         for f in frames],

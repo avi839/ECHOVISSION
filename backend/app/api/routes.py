@@ -9,11 +9,11 @@ from typing import Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from app.config import AnalysisOptions, get_settings, whisper_languages
 from app.models.loaders import yolo_weights_path
-from app.pipeline import media
+from app.pipeline import media, translator
 from app.pipeline.ontology import load_ontology
 from app.schemas import FeedbackIn, FeedbackOut, JobOut
 from app.services.uploads import save_and_validate
@@ -136,21 +136,97 @@ def get_results(job_id: str, request: Request):
 
 
 @router.get("/jobs/{job_id}/report")
-def get_report(job_id: str, request: Request, format: str = Query("pdf", pattern="^(pdf|json)$")):
+def get_report(job_id: str, request: Request,
+               format: str = Query("pdf", pattern="^(pdf|json|objects)$")):
+    """format=pdf (full report), json (all data), objects (separate object-inventory PDF)."""
     db, _ = _state(request)
     job = _job_or_404(db, job_id)
     if job["status"] != "completed":
         raise HTTPException(409, "Report not available until the job is completed.")
     stem = Path(job["original_filename"]).stem[:60] or "video"
     safe = re.sub(r"[^A-Za-z0-9_.-]", "_", stem)
+    d = _job_dir(job_id)
     if format == "json":
-        return FileResponse(_job_dir(job_id) / "result.json", media_type="application/json",
+        return FileResponse(d / "result.json", media_type="application/json",
                             filename=f"echovision_{safe}_{job_id[:8]}.json")
-    pdf = _job_dir(job_id) / "report.pdf"
+    if format == "objects":
+        pdf = d / "objects.pdf"
+        if not pdf.exists():  # results from before this feature: build on demand
+            from app.reports.objects_pdf import build_objects_pdf
+            from app.schemas import AnalysisResult
+            res = AnalysisResult.model_validate_json((d / "result.json").read_text(encoding="utf-8"))
+            if res.object_report is None:
+                raise HTTPException(404, "This analysis predates the object report. Re-upload the video.")
+            build_objects_pdf(res, pdf, d / "annotated", job["original_filename"])
+        return FileResponse(pdf, media_type="application/pdf",
+                            filename=f"echovision_objects_{safe}_{job_id[:8]}.pdf")
+    pdf = d / "report.pdf"
     if not pdf.exists():
         raise HTTPException(404, "PDF report missing")
     return FileResponse(pdf, media_type="application/pdf",
                         filename=f"echovision_{safe}_{job_id[:8]}.pdf")
+
+
+LANG_RE = re.compile(r"^[a-z]{2,3}$")
+
+
+class TranslationIn(BaseModel):
+    target: str = Field(..., min_length=2, max_length=3)
+
+
+def _translation_state(job_id: str, lang: str) -> dict | None:
+    d = _job_dir(job_id) / "translations"
+    st = d / f"{lang}.status.json"
+    if not st.exists():
+        return None
+    state = json.loads(st.read_text(encoding="utf-8"))
+    out = d / f"{lang}.json"
+    if state.get("status") == "completed" and out.exists():
+        state["result"] = json.loads(out.read_text(encoding="utf-8"))
+    return state
+
+
+@router.get("/translation/languages")
+def translation_languages():
+    s = get_settings()
+    return {"languages": {k: v[1] for k, v in translator.LANGS.items()},
+            "model": translator.MODEL_LABEL, "downloaded": translator.is_downloaded(s.models_dir),
+            "download_mb": 2400}
+
+
+@router.get("/jobs/{job_id}/translations")
+def list_translations(job_id: str, request: Request):
+    db, _ = _state(request)
+    _job_or_404(db, job_id)
+    d = _job_dir(job_id) / "translations"
+    langs = sorted(p.name.split(".")[0] for p in d.glob("*.status.json")) if d.exists() else []
+    return {lang: _translation_state(job_id, lang) for lang in langs}
+
+
+@router.post("/jobs/{job_id}/translations", status_code=202)
+def request_translation(job_id: str, body: TranslationIn, request: Request):
+    db, q = _state(request)
+    job = _job_or_404(db, job_id)
+    lang = body.target.lower()
+    if not LANG_RE.match(lang) or lang not in translator.LANGS:
+        raise HTTPException(422, f"Unsupported target language '{body.target}'.")
+    if job["status"] != "completed":
+        raise HTTPException(409, "Translate after the analysis has completed.")
+    res = json.loads((_job_dir(job_id) / "result.json").read_text(encoding="utf-8"))
+    tr = res.get("transcript") or {}
+    if tr.get("status") != "completed" or not tr.get("segments"):
+        raise HTTPException(409, "This video has no transcript to translate.")
+    if tr.get("language") == lang:
+        raise HTTPException(422, "The transcript is already in that language.")
+    if tr.get("language") not in translator.LANGS:
+        raise HTTPException(422, f"Translation from '{tr.get('language')}' is not supported.")
+    state = _translation_state(job_id, lang)
+    if state and state.get("status") in ("queued", "running", "completed"):
+        return state
+    from app.translate_worker import write_status
+    write_status(job_id, lang, status="queued", stage="queued", progress=0.0)
+    q.submit_translation(job_id, lang)
+    return _translation_state(job_id, lang)
 
 
 @router.get("/jobs/{job_id}/video")

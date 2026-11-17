@@ -106,6 +106,34 @@ These cases never produce a contradiction:
 - Text overlapping each segment is attached as `speech_text`. The transcript never enters the fusion score.
 - A Whisper failure marks only the transcript as failed. The job still completes.
 
+## Object report (`app/pipeline/object_report.py`)
+
+1. Count YOLO detections per class in every sampled frame.
+2. Median-filter each class count over 3 frames, so a one-frame miss or false detection does not change the scene.
+3. Split into runs of identical smoothed counts. Merge runs shorter than 2 frames (1 s) into the
+   longer neighbour, then join neighbours that end up with identical typical counts.
+4. Per interval: typical count (median), peak count in one frame, new, gone and changed classes
+   versus the previous interval, and the keyframe with the most objects.
+5. Per class over the video: max at once, first and last seen, seconds present. Classes seen only
+   in isolated frames are marked `brief_only`.
+
+There is no tracking: at 2 frames per second, ID tracking would be unreliable. The report never
+claims to count unique individuals.
+
+## Translation (`app/pipeline/translator.py`, `app/translate_worker.py`)
+
+- NLLB-200 distilled 600M through `transformers`, with the `tokenizer.json` fast tokenizer.
+  `sentencepiece` is blocked by Application Control and is not installed.
+- Requested from the workspace. It goes through the same single-slot job queue as analyses, in
+  its own subprocess, so it never shares RAM with YOLO or Whisper.
+- Beam 4, `no_repeat_ngram_size=4`, `repetition_penalty=1.2`, output capped at 1.8× the input
+  tokens + 16. These were added after the first test produced "சரி. சரி. சரி. ..." loops. A
+  translation that is clearly more repetitive than its source (gzip ratio > 2.4 and > 1.5× the
+  source's) is flagged `repetitive`.
+- fp32 is used. bf16 was measured as 2.5-3× slower on this CPU and did not use less peak RAM.
+- Output: `processed/<job>/translations/<lang>.json` plus a status file. The PDF is rebuilt so it
+  includes the translation.
+
 ## Segment-level quality issues
 
 A quality issue (`low_light`, `low_audio_level`, ...) is shown for a merged segment only if at least

@@ -86,7 +86,8 @@ export default function EvidenceInspector({ jobId, segment, result, onSeek, onFe
         )}
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <EventList icon={Eye} title="Visual detections" events={s.visual_events} color="bg-brand-400" onSeek={onSeek} />
+          <EventList icon={Eye} title="Visual detections" events={s.visual_events} color="bg-brand-400" onSeek={onSeek}
+            counts={maxCounts(result.sampled_frames, s.start_time, s.end_time)} />
           <EventList icon={Volume2} title="Audio labels" events={s.audio_events} color="bg-violet-400" onSeek={onSeek} />
         </div>
 
@@ -106,7 +107,19 @@ function Score({ label, value, color }) {
   )
 }
 
-function EventList({ icon: Icon, title, events: raw, color, onSeek }) {
+// Most detections of each class in a single sampled frame within [start, end).
+function maxCounts(frames, start, end) {
+  const out = {}
+  for (const f of frames || []) {
+    if (f.timestamp < start || f.timestamp >= end) continue
+    const c = {}
+    for (const d of f.detections) c[d.label] = (c[d.label] || 0) + 1
+    for (const [k, v] of Object.entries(c)) out[k] = Math.max(out[k] || 0, v)
+  }
+  return out
+}
+
+function EventList({ icon: Icon, title, events: raw, color, onSeek, counts }) {
   // One row per label: a label can have several events inside a merged segment.
   const best = new Map()
   for (const e of raw) if (!best.has(e.label) || best.get(e.label).confidence < e.confidence) best.set(e.label, e)
@@ -119,7 +132,13 @@ function EventList({ icon: Icon, title, events: raw, color, onSeek }) {
         {events.slice(0, 10).map((e) => (
           <li key={e.event_id}>
             <button className="w-full text-left" onClick={() => onSeek(e.start_time)} title={`${fmtTime(e.start_time)}-${fmtTime(e.end_time)}`}>
-              <div className="flex justify-between text-xs"><span className="truncate pr-2">{e.label}</span><span className="text-ink-400">{pct(e.confidence)}</span></div>
+              <div className="flex justify-between text-xs">
+                <span className="truncate pr-2">
+                  {counts?.[e.label] > 0 && <b className="mr-1 text-brand-400" title="Most detected in one frame of this interval">{counts[e.label]}×</b>}
+                  {e.label}
+                </span>
+                <span className="text-ink-400">{pct(e.confidence)}</span>
+              </div>
               <div className="mt-0.5 h-1 rounded bg-ink-800"><div className={`h-full rounded ${color}`} style={{ width: pct(e.confidence) }} /></div>
             </button>
           </li>

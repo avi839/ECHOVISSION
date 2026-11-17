@@ -75,6 +75,14 @@ def test_rejects_invalid_options(client, tmp_path):
     assert r.status_code == 422
 
 
+def test_translation_endpoints_validate(client):
+    langs = client.get("/api/v1/translation/languages").json()
+    assert "ta" in langs["languages"] and "CC-BY-NC" in langs["model"]
+    jid = "0" * 32
+    assert client.post(f"/api/v1/jobs/{jid}/translations", json={"target": "ta"}).status_code == 404
+    assert client.get(f"/api/v1/jobs/{jid}/report?format=objects").status_code == 404
+
+
 def test_unknown_job_and_path_traversal(client):
     assert client.get("/api/v1/jobs/" + "0" * 32).status_code == 404
     assert client.get("/api/v1/jobs/..%2F..%2Fetc").status_code == 404
@@ -100,6 +108,12 @@ def test_full_job_lifecycle(client, tmp_path):
     assert res["segments"] and res["media"]["has_audio"] is True
     assert client.get(f"/api/v1/jobs/{job_id}/report").headers["content-type"] == "application/pdf"
     assert client.get(f"/api/v1/jobs/{job_id}/report?format=json").status_code == 200
+    obj = client.get(f"/api/v1/jobs/{job_id}/report?format=objects")
+    assert obj.status_code == 200 and obj.headers["content-type"] == "application/pdf"
+    assert res["object_report"] is not None
+    # testsrc + sine has no speech -> nothing to translate
+    assert client.post(f"/api/v1/jobs/{job_id}/translations", json={"target": "ta"}).status_code == 409
+    assert client.post(f"/api/v1/jobs/{job_id}/translations", json={"target": "xx"}).status_code == 422
     kf = res["segments"][0]["keyframe"]
     assert client.get(f"/api/v1/jobs/{job_id}/frames/{kf}").status_code == 200
     assert client.get(f"/api/v1/jobs/{job_id}/video").status_code == 200

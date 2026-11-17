@@ -15,6 +15,7 @@ from app.config import AnalysisOptions, get_settings
 from app.db import Database
 from app.pipeline.media import MediaError
 from app.pipeline.runner import analyze_video
+from app.reports.objects_pdf import build_objects_pdf
 from app.reports.pdf_report import build_pdf
 
 log = logging.getLogger("echovision.worker")
@@ -43,6 +44,7 @@ def run_job(job_id: str) -> int:
         (out / "result.json").write_text(result.model_dump_json(indent=2), encoding="utf-8")
         progress("building_report", 0.98)
         build_pdf(result, out / "report.pdf", out / "annotated", job["original_filename"])
+        build_objects_pdf(result, out / "objects.pdf", out / "annotated", job["original_filename"])
         db.update_job(job_id, status="completed", stage="completed", progress=1.0,
                       overall_outcome=result.overall_outcome.value,
                       duration=result.media.duration,

@@ -122,3 +122,20 @@ def test_converted_hindi_checkpoint_matches_openai_architecture():
     import torch
     from app.models.indic_whisper import _verify
     _verify(torch.load(HI_CKPT, map_location="cpu", weights_only=True))
+
+
+def test_translation_repetition_flag():
+    from app.pipeline.translator import is_repetitive
+    loop = "சரி. " * 30
+    assert is_repetitive(loop, "ठीक है")
+    assert not is_repetitive("I don't even know why you gave me the number.", "x")
+    src = "एक कैटलेट चाहिए " * 6
+    assert not is_repetitive("ஒரு கேட்லெட் வேண்டும் " * 6, src)  # source repeats too
+
+
+def test_translation_language_table_is_consistent():
+    from app.pipeline.translator import LANGS
+    from app.config import whisper_languages
+    target_only = {"or"}  # Odia: NLLB can translate into it, Whisper cannot transcribe it
+    assert set(LANGS) - target_only <= set(whisper_languages())
+    assert all(code.count("_") == 1 for code, _ in LANGS.values())

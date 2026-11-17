@@ -134,7 +134,7 @@ is typical of hallucinated or wrong-script output.
 | English | 9.4% / 4.6% | 6.6% / 3.1% | n/a |
 | Hindi | 107% / 105% | 68.2% / 39.1% | **13.9% / 4.3%** |
 | Tamil | 97.5% / 72.6% | 91.4% / 62.1% | **25.8% / 6.3%** |
-| Telugu | 127% / 103% | 101% / 95.6% | pending (run was still going) |
+| Telugu | 127% / 103% | 101% / 95.6% | **34.9% / 23.3%** |
 | Kannada | 142% / 101% | 111% / 104% | pending (run was still going) |
 
 Language ID with the stock models: English 100%, Hindi 90-100%, Tamil 70-90%, Telugu 80%, Kannada 90-100%.
@@ -157,6 +157,21 @@ Caveats:
 
 Cost of the fine-tuned model on this clip: 87 s for 66 s of audio (RTF 1.3) and about 2 GB peak
 worker RAM, against 31 s for `base`.
+
+## 3. Translation (not benchmarked)
+
+Translation quality has **not been measured with a metric**. I only ran a spot check on the
+user's Hindi clip (8 transcript lines), translating Hindi to English and Hindi to Tamil with NLLB-200 600M:
+
+- Clear lines translate well. "जानते भी नहीं मुझे नंबर क्यों दूं" became "I don't even know why you gave me the number."
+- Transcription errors carry over. The garbled shayari line became
+  "It's not that I'm a storm surgeon or floodguard...". Proper names are translated literally,
+  for example "Chavan Nibir".
+- The first Tamil run fell into a "சரி. சரி. சரி. ..." loop on one line. Repetition controls fixed
+  this; a re-run had no loops.
+- Speed: model load 13 s, then 16 s for 8 lines (fp32, 6 threads). Peak RAM was 2.9 GB.
+
+A proper evaluation would use FLORES-200 devtest (chrF++) for each language pair.
 
 ## Reproduce
 

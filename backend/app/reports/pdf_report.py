@@ -1,6 +1,7 @@
 """PDF summary report (ReportLab)."""
 from __future__ import annotations
 
+import json
 from functools import lru_cache
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -164,6 +165,41 @@ def build_pdf(result: AnalysisResult, out_path: Path, frames_dir: Path,
                                 "Tamil or Hindi) correctly. The web workspace and the JSON export "
                                 "contain the exact text.", small))
     el.append(Spacer(1, 8))
+
+    # Translations made on demand from the workspace (translations/<lang>.json)
+    for tp in sorted((frames_dir.parent / "translations").glob("*.json")):
+        if tp.name.endswith(".status.json"):
+            continue
+        try:
+            t = json.loads(tp.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        el.append(Paragraph(f"Translation: {escape(t.get('target_name', tp.stem))}", h))
+        el.append(Paragraph(escape(f"{t.get('model', '')}. Machine translation can change meaning; "
+                                   "check important lines against the original."), small))
+        rows = [["Time", "Translated text"]]
+        for sgm in t.get("segments", []):
+            rows.append([f"{_ts(sgm['start'])}-{_ts(sgm['end'])}",
+                         Paragraph(f"<font name='{uni}'>{escape(sgm['text'])}</font>", small)])
+        tt = Table(rows, colWidths=[30 * mm, 148 * mm], repeatRows=1)
+        tt.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.25, colors.grey),
+                                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e5e7eb")),
+                                ("FONTSIZE", (0, 0), (-1, -1), 8), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+        el += [tt, Spacer(1, 8)]
+
+    if result.object_report and result.object_report.classes:
+        el.append(Paragraph("Objects (summary)", h))
+        el.append(Paragraph("Most of each object visible at the same time. Per-interval counts, "
+                            "appearances and keyframes are in the separate object report.", small))
+        orows = [["Object", "Max at once", "Present", "First seen"]]
+        for c in result.object_report.classes[:20]:
+            orows.append([c.label + (" *" if c.brief_only else ""), str(c.max_at_once),
+                          f"{c.seconds_present:.1f} s", _ts(c.first_seen)])
+        ot = Table(orows, colWidths=[50 * mm, 30 * mm, 30 * mm, 30 * mm], repeatRows=1)
+        ot.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.25, colors.grey),
+                                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e5e7eb")),
+                                ("FONTSIZE", (0, 0), (-1, -1), 8)]))
+        el += [ot, Spacer(1, 8)]
 
     el.append(Paragraph("Limitations", h))
     for lim in result.limitations:

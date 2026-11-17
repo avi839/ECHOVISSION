@@ -61,6 +61,20 @@ Analyse a file without the UI:
   those regions. Lines get Whisper's own confidence signals and are flagged when they are low-confidence,
   possibly not speech, repetitive, or spoken over loud music. The transcript is evidence only and never
   changes the outcome. Language (auto or one of about 100), model size and translate-to-English are set in Settings.
+- Object report: per object class, the most visible at once, how long it was present, and when it
+  was first and last seen. The video is split into intervals: a new interval starts when an object
+  appears, leaves, or its count changes. Each interval gets an annotated keyframe and lists what is
+  new, gone and changed. YOLO flicker is smoothed with a 3-frame median, and intervals under 1 s are
+  merged. The report is shown in the workspace and also comes as a separate PDF
+  (`/report?format=objects`). Limitation: objects are counted per frame, not tracked, so the same
+  person in two intervals is not recognised as one individual, and "max at once" is a lower bound
+  on distinct objects.
+- Translation of the transcript into 28 languages (Indian languages, major European and Asian
+  languages, Arabic), on demand from the workspace. It uses Meta's NLLB-200 distilled 600M locally:
+  2.3 GB download on first use, about 3 GB of RAM while it runs, in its own worker process. The
+  translated lines appear under the originals and are added to the PDF. **The NLLB weights are
+  CC-BY-NC-4.0 (non-commercial use only).** Translation errors add to transcription errors, and
+  loops are flagged.
 - Workspace: video player, time-synced transcript (click a line to seek), clickable outcome/audio/visual timeline that seeks the video,
   evidence inspector (annotated keyframe, per-sound judgement table, uncertainty reasons, quality),
   audio confidence chart, and reviewer feedback (stored only, never used to retrain automatically).
@@ -74,7 +88,9 @@ Analyse a file without the UI:
 | POST | `/api/v1/videos` | multipart `file` + optional `options` JSON → 202 with `job_id` |
 | GET | `/api/v1/jobs`, `/api/v1/jobs/{id}` | list jobs / job status, stage, progress |
 | GET | `/api/v1/jobs/{id}/results` | segments, windows, events, evidence |
-| GET | `/api/v1/jobs/{id}/report?format=pdf\|json` | report download |
+| GET | `/api/v1/jobs/{id}/report?format=pdf\|json\|objects` | full report, all data, or the separate object report |
+| GET/POST | `/api/v1/jobs/{id}/translations` | list translations / request one (`{"target": "ta"}`) |
+| GET | `/api/v1/translation/languages` | supported target languages and model status |
 | GET | `/api/v1/jobs/{id}/video`, `/frames/{name}` | media for the workspace |
 | POST/GET | `/api/v1/jobs/{id}/feedback` | reviewer feedback |
 | DELETE | `/api/v1/jobs/{id}` | delete job, media and results |
