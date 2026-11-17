@@ -1,0 +1,408 @@
+{
+  "manifest": "eval\\samples\\manifest_smoke.csv",
+  "split": "smoke",
+  "options": {
+    "frame_interval_sec": 0.5,
+    "analysis_window_sec": 1.0,
+    "alignment_tolerance_sec": 0.5,
+    "audio_event_threshold": 0.15,
+    "visual_conf_threshold": 0.35,
+    "mismatch_threshold": 0.45,
+    "consistent_support_threshold": 0.3,
+    "min_audio_salience": 0.2
+  },
+  "leakage_groups": [],
+  "echovision": {
+    "n": 4,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "mismatch_precision": 1.0,
+    "mismatch_recall": 1.0,
+    "mismatch_f1": 1.0,
+    "false_positive_rate": 0.0,
+    "per_class": {
+      "consistent": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "potential_mismatch": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "insufficient_evidence": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "confusion": {
+      "consistent": {
+        "consistent": 2,
+        "potential_mismatch": 0,
+        "insufficient_evidence": 0
+      },
+      "potential_mismatch": {
+        "consistent": 0,
+        "potential_mismatch": 1,
+        "insufficient_evidence": 0
+      },
+      "insufficient_evidence": {
+        "consistent": 0,
+        "potential_mismatch": 0,
+        "insufficient_evidence": 1
+      }
+    }
+  },
+  "baseline_top_label": {
+    "n": 4,
+    "accuracy": 0.75,
+    "macro_f1": 0.7777777777777777,
+    "mismatch_precision": 0.5,
+    "mismatch_recall": 1.0,
+    "mismatch_f1": 0.6666666666666666,
+    "false_positive_rate": 0.3333333333333333,
+    "per_class": {
+      "consistent": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+      },
+      "potential_mismatch": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666
+      },
+      "insufficient_evidence": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "confusion": {
+      "consistent": {
+        "consistent": 1,
+        "potential_mismatch": 1,
+        "insufficient_evidence": 0
+      },
+      "potential_mismatch": {
+        "consistent": 0,
+        "potential_mismatch": 1,
+        "insufficient_evidence": 0
+      },
+      "insufficient_evidence": {
+        "consistent": 0,
+        "potential_mismatch": 0,
+        "insufficient_evidence": 1
+      }
+    }
+  },
+  "by_domain": {
+    "street": {
+      "n": 2,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "mismatch_precision": 1.0,
+      "mismatch_recall": 1.0,
+      "mismatch_f1": 1.0,
+      "false_positive_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "potential_mismatch": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 1,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 1,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        }
+      }
+    },
+    "indoor": {
+      "n": 2,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "mismatch_precision": 0.0,
+      "mismatch_recall": 0.0,
+      "mismatch_f1": 0.0,
+      "false_positive_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "potential_mismatch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient_evidence": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 1,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 1
+        }
+      }
+    }
+  },
+  "by_condition": {
+    "still_image": {
+      "n": 4,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "mismatch_precision": 1.0,
+      "mismatch_recall": 1.0,
+      "mismatch_f1": 1.0,
+      "false_positive_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "potential_mismatch": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "insufficient_evidence": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 2,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 1,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 1
+        }
+      }
+    },
+    "audio_swap": {
+      "n": 1,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "mismatch_precision": 1.0,
+      "mismatch_recall": 1.0,
+      "mismatch_f1": 1.0,
+      "false_positive_rate": null,
+      "per_class": {
+        "consistent": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "potential_mismatch": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "insufficient_evidence": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 1,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        }
+      }
+    },
+    "no_audio": {
+      "n": 1,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "mismatch_precision": 0.0,
+      "mismatch_recall": 0.0,
+      "mismatch_f1": 0.0,
+      "false_positive_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "potential_mismatch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient_evidence": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion": {
+        "consistent": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "potential_mismatch": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "consistent": 0,
+          "potential_mismatch": 0,
+          "insufficient_evidence": 1
+        }
+      }
+    }
+  },
+  "temporal_iou_mean": 0.8897058823529411,
+  "temporal_iou_clips": 1,
+  "mismatch_score_reliability": [
+    {
+      "bin": "0.0-0.2",
+      "clips": 3,
+      "true_mismatch_rate": 0.0
+    },
+    {
+      "bin": "0.4-0.6",
+      "clips": 1,
+      "true_mismatch_rate": 1.0
+    }
+  ],
+  "performance": {
+    "mean_sec_per_clip": 1.615,
+    "mean_realtime_factor": 0.2854204617915163,
+    "max_peak_rss_mb": 507.4,
+    "note": "Peak RSS is measured inside the analysis process only."
+  },
+  "clips": [
+    {
+      "clip_id": "bus_cat",
+      "label": "potential_mismatch",
+      "pred": "potential_mismatch",
+      "baseline": "potential_mismatch",
+      "domain": "street",
+      "conditions": [
+        "still_image",
+        "audio_swap"
+      ],
+      "group": "mismatched",
+      "max_mismatch": 0.5648,
+      "iou": 0.8897058823529411,
+      "sec": 3.67,
+      "rss": 461.7,
+      "duration": 6.732
+    },
+    {
+      "clip_id": "bus_speech",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "potential_mismatch",
+      "domain": "street",
+      "conditions": [
+        "still_image"
+      ],
+      "group": "matched",
+      "max_mismatch": 0.0785,
+      "iou": null,
+      "sec": 1.23,
+      "rss": 486.3,
+      "duration": 4.92
+    },
+    {
+      "clip_id": "zidane_speech",
+      "label": "consistent",
+      "pred": "consistent",
+      "baseline": "consistent",
+      "domain": "indoor",
+      "conditions": [
+        "still_image"
+      ],
+      "group": "matched",
+      "max_mismatch": 0.0923,
+      "iou": null,
+      "sec": 0.93,
+      "rss": 501.6,
+      "duration": 4.92
+    },
+    {
+      "clip_id": "zidane_noaudio",
+      "label": "insufficient_evidence",
+      "pred": "insufficient_evidence",
+      "baseline": "insufficient_evidence",
+      "domain": "indoor",
+      "conditions": [
+        "still_image",
+        "no_audio"
+      ],
+      "group": "ambiguous",
+      "max_mismatch": 0.0,
+      "iou": null,
+      "sec": 0.63,
+      "rss": 507.4,
+      "duration": 4.0
+    }
+  ]
+}

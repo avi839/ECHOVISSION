@@ -1,0 +1,442 @@
+{
+  "_about": "EchoVision audio-visual compatibility ontology v1. Each YAMNet/AudioSet class is assigned to the category whose anchor node is its nearest ancestor in the AudioSet ontology (see app/pipeline/ontology.py). 'sources' lists COCO classes (YOLO labels) that can plausibly produce the sound, with a compatibility weight in [0,1]. 'offscreen_prior' is a hand-set prior for how often such a sound is produced by a source that is NOT visible in frame (narration, distant traffic, birds, soundtrack music). 'kind' is: informative (can support or contradict the visuals), context (usually ambient or background; can support but rarely contradicts), non_informative (silence, room tone, noise; ignored for decisions). All weights and priors are design hypotheses, not measured values; they must be reviewed against validation data.",
+  "version": 1,
+  "street_context_classes": ["car", "bus", "truck", "motorcycle", "bicycle", "traffic light", "stop sign", "parking meter", "fire hydrant", "bench"],
+  "outdoor_context_classes": ["bird", "kite", "umbrella", "boat", "surfboard", "skis", "snowboard", "horse", "cow", "sheep", "elephant", "zebra", "giraffe", "bear", "frisbee", "sports ball"],
+  "media_device_classes": {"tv": 0.5, "laptop": 0.35, "cell phone": 0.3},
+  "categories": {
+    "speech": {
+      "description": "Human speech of any kind. Voice-over and narration are common, so off-screen prior is moderate.",
+      "anchors": ["Speech", "Speech synthesizer"],
+      "kind": "informative",
+      "sources": {"person": 1.0, "tv": 0.8, "laptop": 0.6, "cell phone": 0.6},
+      "offscreen_prior": 0.6
+    },
+    "human_vocal": {
+      "description": "Non-speech vocalisations: shouting, laughing, crying, coughing, breathing.",
+      "anchors": ["Human voice", "Shout", "Screaming", "Whispering", "Laughter", "Crying, sobbing", "Sigh", "Groan", "Grunt", "Whistling", "Humming", "Respiratory sounds"],
+      "kind": "informative",
+      "sources": {"person": 1.0, "tv": 0.6, "laptop": 0.4, "cell phone": 0.4},
+      "offscreen_prior": 0.4
+    },
+    "singing": {
+      "description": "Singing, choir, rapping. Often part of a soundtrack.",
+      "anchors": ["Singing"],
+      "kind": "context",
+      "sources": {"person": 0.8, "tv": 0.7, "laptop": 0.5, "cell phone": 0.5},
+      "offscreen_prior": 0.75
+    },
+    "human_locomotion": {
+      "description": "Footsteps, running, shuffling.",
+      "anchors": ["Human locomotion"],
+      "kind": "informative",
+      "sources": {"person": 1.0},
+      "offscreen_prior": 0.45
+    },
+    "human_body": {
+      "description": "Chewing, burping, heartbeat and similar body sounds.",
+      "anchors": ["Digestive", "Heart sounds, heartbeat", "Otoacoustic emission"],
+      "kind": "informative",
+      "sources": {"person": 0.9},
+      "offscreen_prior": 0.35
+    },
+    "hands": {
+      "description": "Clapping, finger snapping.",
+      "anchors": ["Hands"],
+      "kind": "informative",
+      "sources": {"person": 1.0},
+      "offscreen_prior": 0.35
+    },
+    "crowd": {
+      "description": "Applause, cheering, chatter, crowd noise.",
+      "anchors": ["Human group actions", "Cheering", "Applause", "Chatter", "Crowd", "Hubbub, speech noise, speech babble", "Children playing"],
+      "kind": "context",
+      "sources": {"person": 1.0, "tv": 0.6, "laptop": 0.4},
+      "offscreen_prior": 0.65
+    },
+    "dog": {
+      "description": "Dog vocalisations (bark, howl, growl, whimper).",
+      "anchors": ["Dog", "Canidae, dogs, wolves"],
+      "kind": "informative",
+      "sources": {"dog": 1.0},
+      "offscreen_prior": 0.3
+    },
+    "cat": {
+      "description": "Cat vocalisations (meow, purr, hiss).",
+      "anchors": ["Cat"],
+      "kind": "informative",
+      "sources": {"cat": 1.0},
+      "offscreen_prior": 0.3
+    },
+    "horse": {
+      "description": "Horse sounds including hooves.",
+      "anchors": ["Horse"],
+      "kind": "informative",
+      "sources": {"horse": 1.0},
+      "offscreen_prior": 0.3
+    },
+    "cattle": {
+      "description": "Cattle (moo, cowbell).",
+      "anchors": ["Cattle, bovinae"],
+      "kind": "informative",
+      "sources": {"cow": 1.0},
+      "offscreen_prior": 0.3
+    },
+    "sheep_goat": {
+      "description": "Sheep and goats (bleat). COCO has 'sheep' only; goats are a weaker match.",
+      "anchors": ["Sheep", "Goat"],
+      "kind": "informative",
+      "sources": {"sheep": 0.9, "cow": 0.2},
+      "offscreen_prior": 0.3
+    },
+    "pig": {
+      "description": "Pig sounds. COCO has no pig class, so this cannot be visually confirmed.",
+      "anchors": ["Pig"],
+      "kind": "informative",
+      "sources": {},
+      "offscreen_prior": 0.3
+    },
+    "fowl": {
+      "description": "Chickens, ducks, geese, turkeys.",
+      "anchors": ["Fowl"],
+      "kind": "informative",
+      "sources": {"bird": 0.9},
+      "offscreen_prior": 0.45
+    },
+    "bird": {
+      "description": "Wild bird calls. Birds are often small, distant or out of frame.",
+      "anchors": ["Bird", "Chirp, tweet"],
+      "kind": "context",
+      "sources": {"bird": 1.0},
+      "offscreen_prior": 0.8
+    },
+    "wild_animal": {
+      "description": "Wild animals (roaring cats and others). Only loosely matched to COCO wild animals.",
+      "anchors": ["Wild animals", "Roaring cats (lions, tigers)", "Whale vocalization"],
+      "kind": "informative",
+      "sources": {"bear": 0.5, "elephant": 0.5, "zebra": 0.4, "giraffe": 0.3},
+      "offscreen_prior": 0.45
+    },
+    "insect": {
+      "description": "Insects; not detectable by COCO-trained YOLO.",
+      "anchors": ["Insect"],
+      "kind": "context",
+      "sources": {},
+      "offscreen_prior": 0.85
+    },
+    "small_animal": {
+      "description": "Rodents, frogs, snakes; not detectable by COCO-trained YOLO (COCO 'mouse' is a computer mouse).",
+      "anchors": ["Rodents, rats, mice", "Frog", "Snake"],
+      "kind": "context",
+      "sources": {},
+      "offscreen_prior": 0.75
+    },
+    "animal_generic": {
+      "description": "Generic animal labels when no more specific class applies.",
+      "anchors": ["Animal", "Domestic animals, pets", "Livestock, farm animals, working animals"],
+      "kind": "informative",
+      "sources": {"dog": 0.7, "cat": 0.7, "horse": 0.7, "cow": 0.7, "sheep": 0.7, "bird": 0.6, "elephant": 0.5, "bear": 0.5, "zebra": 0.5, "giraffe": 0.5},
+      "offscreen_prior": 0.45
+    },
+    "music": {
+      "description": "Music, instruments and genres. Very often a soundtrack, so it is treated as context.",
+      "anchors": ["Music", "Musical instrument", "Music genre", "Musical concepts", "Music role", "Music mood"],
+      "kind": "context",
+      "sources": {"tv": 0.6, "laptop": 0.5, "cell phone": 0.5, "person": 0.3},
+      "offscreen_prior": 0.9
+    },
+    "wind_weather": {
+      "description": "Wind, rain, thunder.",
+      "anchors": ["Wind", "Thunderstorm", "Rain"],
+      "kind": "context",
+      "sources": {"umbrella": 0.5, "kite": 0.3},
+      "offscreen_prior": 0.9
+    },
+    "water_nature": {
+      "description": "Natural water: streams, waterfalls, ocean, waves.",
+      "anchors": ["Water", "Stream", "Waterfall", "Ocean", "Steam", "Gurgling"],
+      "kind": "context",
+      "sources": {"boat": 0.6, "surfboard": 0.7},
+      "offscreen_prior": 0.85
+    },
+    "fire": {
+      "description": "Fire and crackling.",
+      "anchors": ["Fire"],
+      "kind": "context",
+      "sources": {},
+      "offscreen_prior": 0.7
+    },
+    "boat": {
+      "description": "Boats and ships.",
+      "anchors": ["Boat, Water vehicle"],
+      "kind": "informative",
+      "sources": {"boat": 1.0},
+      "offscreen_prior": 0.5
+    },
+    "car": {
+      "description": "Cars, horns, car alarms, tyre squeal.",
+      "anchors": ["Car", "Vehicle horn, car horn, honking", "Car alarm", "Power windows, electric windows", "Skidding", "Car passing by", "Race car, auto racing"],
+      "kind": "informative",
+      "sources": {"car": 1.0, "truck": 0.7, "bus": 0.6, "motorcycle": 0.4},
+      "offscreen_prior": 0.45,
+      "context_boost": {"street": 0.35}
+    },
+    "truck": {
+      "description": "Trucks, air brakes, reversing beeps.",
+      "anchors": ["Truck"],
+      "kind": "informative",
+      "sources": {"truck": 1.0, "bus": 0.7, "car": 0.4},
+      "offscreen_prior": 0.45,
+      "context_boost": {"street": 0.35}
+    },
+    "bus": {
+      "description": "Buses.",
+      "anchors": ["Bus"],
+      "kind": "informative",
+      "sources": {"bus": 1.0, "truck": 0.6, "car": 0.3},
+      "offscreen_prior": 0.45,
+      "context_boost": {"street": 0.35}
+    },
+    "motorcycle": {
+      "description": "Motorcycles.",
+      "anchors": ["Motorcycle"],
+      "kind": "informative",
+      "sources": {"motorcycle": 1.0, "car": 0.3},
+      "offscreen_prior": 0.45,
+      "context_boost": {"street": 0.35}
+    },
+    "road_vehicle_generic": {
+      "description": "Generic motor vehicles and engines.",
+      "anchors": ["Motor vehicle (road)", "Vehicle", "Engine", "Medium engine (mid frequency)", "Heavy engine (low frequency)", "Light engine (high frequency)", "Engine starting", "Idling", "Accelerating, revving, vroom", "Engine knocking"],
+      "kind": "informative",
+      "sources": {"car": 0.8, "truck": 0.8, "bus": 0.8, "motorcycle": 0.8, "boat": 0.5, "airplane": 0.5, "train": 0.5},
+      "offscreen_prior": 0.55,
+      "context_boost": {"street": 0.3}
+    },
+    "traffic": {
+      "description": "Traffic and roadway noise; usually ambient.",
+      "anchors": ["Traffic noise, roadway noise"],
+      "kind": "context",
+      "sources": {"car": 0.9, "bus": 0.9, "truck": 0.9, "motorcycle": 0.9, "traffic light": 0.5},
+      "offscreen_prior": 0.8,
+      "context_boost": {"street": 0.15}
+    },
+    "emergency_siren": {
+      "description": "Sirens and emergency vehicles; often heard from far away.",
+      "anchors": ["Emergency vehicle", "Siren", "Civil defense siren"],
+      "kind": "context",
+      "sources": {"car": 0.6, "truck": 0.6},
+      "offscreen_prior": 0.85
+    },
+    "train": {
+      "description": "Trains, subways, train horns.",
+      "anchors": ["Rail transport"],
+      "kind": "informative",
+      "sources": {"train": 1.0},
+      "offscreen_prior": 0.5
+    },
+    "aircraft": {
+      "description": "Aircraft and helicopters; frequently overhead and out of frame.",
+      "anchors": ["Aircraft", "Aircraft engine", "Jet engine"],
+      "kind": "informative",
+      "sources": {"airplane": 1.0},
+      "offscreen_prior": 0.7
+    },
+    "bicycle": {
+      "description": "Bicycles and bicycle bells.",
+      "anchors": ["Bicycle", "Bicycle bell"],
+      "kind": "informative",
+      "sources": {"bicycle": 1.0},
+      "offscreen_prior": 0.45
+    },
+    "skateboard": {
+      "description": "Skateboards.",
+      "anchors": ["Skateboard"],
+      "kind": "informative",
+      "sources": {"skateboard": 1.0},
+      "offscreen_prior": 0.4
+    },
+    "door": {
+      "description": "Doors, knocks, doorbells, drawers. COCO has no door class.",
+      "anchors": ["Door", "Cupboard open or close", "Drawer open or close"],
+      "kind": "context",
+      "sources": {},
+      "offscreen_prior": 0.65
+    },
+    "kitchen": {
+      "description": "Dishes, cutlery, chopping, frying.",
+      "anchors": ["Dishes, pots, and pans", "Cutlery, silverware", "Chopping (food)", "Frying (food)"],
+      "kind": "informative",
+      "sources": {"fork": 0.9, "knife": 0.9, "spoon": 0.9, "bowl": 0.8, "cup": 0.7, "wine glass": 0.6, "dining table": 0.6, "oven": 0.7, "sink": 0.6, "person": 0.2},
+      "offscreen_prior": 0.45
+    },
+    "microwave": {
+      "description": "Microwave ovens.",
+      "anchors": ["Microwave oven"],
+      "kind": "informative",
+      "sources": {"microwave": 1.0, "oven": 0.5},
+      "offscreen_prior": 0.45
+    },
+    "water_tap": {
+      "description": "Taps, sinks, bathtubs.",
+      "anchors": ["Water tap, faucet", "Sink (filling or washing)", "Bathtub (filling or washing)"],
+      "kind": "informative",
+      "sources": {"sink": 1.0, "toilet": 0.4},
+      "offscreen_prior": 0.45
+    },
+    "toilet": {
+      "description": "Toilet flush.",
+      "anchors": ["Toilet flush"],
+      "kind": "informative",
+      "sources": {"toilet": 1.0, "sink": 0.4},
+      "offscreen_prior": 0.45
+    },
+    "hair_dryer": {
+      "description": "Hair dryers.",
+      "anchors": ["Hair dryer"],
+      "kind": "informative",
+      "sources": {"hair drier": 1.0},
+      "offscreen_prior": 0.4
+    },
+    "toothbrush": {
+      "description": "Toothbrushes.",
+      "anchors": ["Toothbrush"],
+      "kind": "informative",
+      "sources": {"toothbrush": 1.0},
+      "offscreen_prior": 0.4
+    },
+    "scissors": {
+      "description": "Scissors.",
+      "anchors": ["Scissors"],
+      "kind": "informative",
+      "sources": {"scissors": 1.0},
+      "offscreen_prior": 0.45
+    },
+    "typing": {
+      "description": "Keyboards, typing, typewriters, writing.",
+      "anchors": ["Typing", "Writing"],
+      "kind": "informative",
+      "sources": {"keyboard": 1.0, "laptop": 0.9, "person": 0.2},
+      "offscreen_prior": 0.45
+    },
+    "telephone": {
+      "description": "Phones ringing, dialling.",
+      "anchors": ["Telephone"],
+      "kind": "informative",
+      "sources": {"cell phone": 1.0, "laptop": 0.3},
+      "offscreen_prior": 0.55
+    },
+    "clock": {
+      "description": "Clocks ticking, alarm clocks.",
+      "anchors": ["Clock", "Alarm clock"],
+      "kind": "informative",
+      "sources": {"clock": 1.0},
+      "offscreen_prior": 0.5
+    },
+    "alarm": {
+      "description": "Alarms, buzzers, smoke detectors, whistles; sources rarely visible.",
+      "anchors": ["Alarm", "Buzzer", "Smoke detector, smoke alarm", "Fire alarm", "Foghorn", "Whistle"],
+      "kind": "context",
+      "sources": {},
+      "offscreen_prior": 0.75
+    },
+    "household_appliance": {
+      "description": "Vacuum cleaners, blenders, fans, printers and other mechanisms without COCO classes.",
+      "anchors": ["Mechanisms", "Vacuum cleaner", "Blender", "Mechanical fan", "Air conditioning", "Sewing machine", "Printer", "Cash register", "Camera", "Electric shaver, electric razor"],
+      "kind": "context",
+      "sources": {},
+      "offscreen_prior": 0.7
+    },
+    "small_objects": {
+      "description": "Keys, coins, zippers, shuffling cards.",
+      "anchors": ["Zipper (clothing)", "Keys jangling", "Coin (dropping)", "Shuffling cards"],
+      "kind": "context",
+      "sources": {"person": 0.4},
+      "offscreen_prior": 0.6
+    },
+    "tools": {
+      "description": "Hand and power tools, lawn mowers, chainsaws.",
+      "anchors": ["Tools", "Power tool", "Lawn mower", "Chainsaw", "Dental drill, dentist's drill"],
+      "kind": "context",
+      "sources": {"person": 0.2},
+      "offscreen_prior": 0.65
+    },
+    "explosion_gunshot": {
+      "description": "Explosions, gunshots, fireworks. Not visually groundable with COCO classes; never treated as proof of an event.",
+      "anchors": ["Explosion", "Fireworks"],
+      "kind": "context",
+      "sources": {},
+      "offscreen_prior": 0.7
+    },
+    "glass": {
+      "description": "Glass clinking or shattering.",
+      "anchors": ["Glass"],
+      "kind": "informative",
+      "sources": {"wine glass": 0.8, "cup": 0.5, "bottle": 0.6},
+      "offscreen_prior": 0.5
+    },
+    "liquid": {
+      "description": "Pouring, splashing, dripping.",
+      "anchors": ["Liquid"],
+      "kind": "context",
+      "sources": {"cup": 0.5, "bottle": 0.5, "sink": 0.5, "wine glass": 0.4},
+      "offscreen_prior": 0.6
+    },
+    "wood": {
+      "description": "Wood chopping or cracking.",
+      "anchors": ["Wood"],
+      "kind": "context",
+      "sources": {},
+      "offscreen_prior": 0.6
+    },
+    "ball_sports": {
+      "description": "Ball bouncing.",
+      "anchors": ["Basketball bounce"],
+      "kind": "informative",
+      "sources": {"sports ball": 1.0, "tennis racket": 0.5, "baseball bat": 0.4, "person": 0.2},
+      "offscreen_prior": 0.45
+    },
+    "bell": {
+      "description": "Bells, chimes, gongs (other than bicycle bells).",
+      "anchors": ["Bell"],
+      "kind": "context",
+      "sources": {},
+      "offscreen_prior": 0.75
+    },
+    "media_playback": {
+      "description": "Television or radio audio.",
+      "anchors": ["Television", "Radio"],
+      "kind": "context",
+      "sources": {"tv": 1.0, "laptop": 0.5, "cell phone": 0.4},
+      "offscreen_prior": 0.6
+    },
+    "generic_sound": {
+      "description": "Source-ambiguous sounds: bangs, thuds, clicks, whooshes. Too generic to confirm or contradict.",
+      "anchors": ["Sounds of things", "Source-ambiguous sounds", "Generic impact sounds", "Surface contact", "Deformable shell", "Arrow", "Sonar", "Brief tone", "Natural sounds", "Human sounds"],
+      "kind": "context",
+      "sources": {},
+      "offscreen_prior": 0.8
+    },
+    "synthetic_signal": {
+      "description": "Sine waves, test tones and sound effects; indicates synthetic or edited audio, not a physical source.",
+      "anchors": ["Sine wave", "Harmonic", "Chirp tone", "Pulse", "Sound effect", "Electronic tuner", "Effects unit"],
+      "kind": "non_informative",
+      "sources": {},
+      "offscreen_prior": 1.0
+    },
+    "ambient_noise": {
+      "description": "Room tone, reverberation, static, hum and noise.",
+      "anchors": ["Channel, environment and background", "Acoustic environment", "Noise", "Sound reproduction", "Field recording"],
+      "kind": "non_informative",
+      "sources": {},
+      "offscreen_prior": 1.0
+    },
+    "silence": {
+      "description": "Silence.",
+      "anchors": ["Silence"],
+      "kind": "non_informative",
+      "sources": {},
+      "offscreen_prior": 1.0
+    }
+  }
+}

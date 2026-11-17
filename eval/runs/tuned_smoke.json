@@ -1,0 +1,6 @@
+{
+  "mismatch_threshold": 0.2,
+  "consistent_support_threshold": 0.15,
+  "min_audio_salience": 0.15,
+  "alignment_tolerance_sec": 0.25
+}

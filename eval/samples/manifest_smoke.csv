@@ -1,0 +1,5 @@
+clip_id,path,split,group,label,domain,conditions,source,source_group,license,mismatch_intervals,notes
+bus_cat,bus_cat.mp4,smoke,mismatched,potential_mismatch,street,still_image;audio_swap,Ultralytics bus.jpg + AudioSet miaow_16k.wav,bus,AGPL-3.0 image / Apache-2.0 audio,0-6.78,smoke test only
+bus_speech,bus_speech.mp4,smoke,matched,consistent,street,still_image,Ultralytics bus.jpg + AudioSet speech_whistling2.wav,bus,AGPL-3.0 image / Apache-2.0 audio,,smoke test only
+zidane_speech,zidane_speech.mp4,smoke,matched,consistent,indoor,still_image,Ultralytics zidane.jpg + AudioSet speech_whistling2.wav,zidane,AGPL-3.0 image / Apache-2.0 audio,,smoke test only
+zidane_noaudio,zidane_noaudio.mp4,smoke,ambiguous,insufficient_evidence,indoor,still_image;no_audio,Ultralytics zidane.jpg,zidane,AGPL-3.0 image,,smoke test only

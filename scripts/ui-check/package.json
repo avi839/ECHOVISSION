@@ -1,0 +1,12 @@
+{
+  "name": "echovision-ui-check",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only: screenshots and console-error check of the running frontend using the installed Microsoft Edge.",
+  "scripts": {
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

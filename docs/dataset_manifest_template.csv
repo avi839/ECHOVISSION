@@ -1,0 +1,4 @@
+clip_id,path,split,group,label,domain,conditions,source,source_group,license,mismatch_intervals,notes
+dog_park_01,clips/dog_park_01.mp4,train,matched,consistent,outdoor,,own recording 2026-11-20,rec_dogpark_a,own,,dog barking in frame
+street_horn_01,clips/street_horn_01.mp4,val,ambiguous,insufficient_evidence,street,off_screen,own recording,rec_street_b,own,,horn from car outside frame
+kitchen_swap_01,clips/kitchen_swap_01.mp4,test,mismatched,potential_mismatch,indoor,dubbing,edited from own recording,rec_kitchen_c,own,2.0-6.5,audio replaced by dog bark

@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/.env
+
+# Runtime data and model weights
+backend/storage/
+backend/models_cache/
+*.pt
+*.h5
+
+# Evaluation media and caches (third-party media; re-create with eval/collect_commons.py).
+# The manifest (with licences and sources) and the metric reports ARE committed.
+eval/data/clips/
+eval/data/swapped/
+eval/data/review/
+eval/runs/cache/
+eval/runs/fleurs/
+eval/runs/*.txt
+eval/samples/*.mp4
+eval/samples/src/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+scripts/ui-check/node_modules/
+docs/reference/
