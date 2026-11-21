@@ -400,7 +400,7 @@ readable Devanagari. The shayari spoken over music was still partly wrong.
 
 1. Start both servers (see "Run" below). Open http://127.0.0.1:5173. Show the **Overview** page: the hero animation, the capability grid and the scrolling label marquee.
 2. Go to **Analyse** and upload `eval/samples/bus_cat.mp4` (bus picture with a cat meowing). Show the live stage list while it processes.
-3. In the workspace: the outcome is **Potential mismatch**. Open the evidence inspector and read the explanation: "'Meow' has no compatible visible source. Visible: bus, person." Show the scores table (Conflict 56%).
+3. In the workspace: the outcome is **Potential mismatch** (badge at the top and red bar on the timeline). In the evidence panel on the right, show the **Mismatch** score and the **"How each sound was judged"** table: Meow has 0% visual support and a 56% conflict. The written explanation ("'Meow' has no compatible visible source. Visible: bus, person.") is in the **PDF** report.
 4. Upload your **Hindi video**. Show:
    - the transcript in Devanagari, with a note that the fine-tuned Hindi model was used
    - **Translate to Tamil** (or English): the lines appear under the original

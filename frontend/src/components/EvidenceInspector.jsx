@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Eye, Info, MessageSquareQuote, Volume2 } from 'lucide-react'
 import { api } from '../services/api'
-import OutcomeBadge from './OutcomeBadge'
 import { REASONS, fmtTime, pct } from '../lib/format'
 
 export default function EvidenceInspector({ jobId, segment, result, onSeek, onFeedback }) {
@@ -14,18 +13,6 @@ export default function EvidenceInspector({ jobId, segment, result, onSeek, onFe
     <AnimatePresence mode="wait">
       <motion.div key={s.index} className="card space-y-4 p-4"
         initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <div className="label">Evidence inspector</div>
-            <button className="mt-1 font-mono text-lg hover:text-brand-300" onClick={() => onSeek(s.start_time, s.index)}>
-              {fmtTime(s.start_time)} to {fmtTime(s.end_time)}
-            </button>
-          </div>
-          <OutcomeBadge outcome={s.outcome} />
-        </div>
-
-        <p className="text-sm leading-relaxed text-ink-200">{s.explanation}</p>
-
         {s.speech_text && (
           <div className="rounded-lg border border-ink-800 bg-ink-950/60 p-3">
             <div className="label mb-1 flex items-center gap-1"><MessageSquareQuote size={13} /> What was said in this interval</div>
