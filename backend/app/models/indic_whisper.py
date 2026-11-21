@@ -101,7 +101,8 @@ def ensure_checkpoint(lang: str, models_dir: Path) -> Path:
 
 def _verify(ckpt: dict) -> None:
     """Fail loudly if any tensor name or shape does not match openai-whisper's model."""
-    import whisper
+    from app.models.whisper_compat import import_whisper
+    whisper = import_whisper()
 
     model = whisper.model.Whisper(whisper.model.ModelDimensions(**ckpt["dims"]))
     expected = {k: v.shape for k, v in model.state_dict().items()}

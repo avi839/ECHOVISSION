@@ -51,7 +51,8 @@ def speech_regions(events: list[Event], duration: float,
 
 
 def load_whisper(name: str, models_dir):
-    import whisper
+    from app.models.whisper_compat import import_whisper
+    whisper = import_whisper()
 
     return whisper.load_model(name, device="cpu", download_root=str(models_dir))
 
@@ -129,7 +130,8 @@ def chunk_regions(wav: np.ndarray, regions: list[tuple[float, float]], max_len: 
 
 
 def _detect_language(model, wav: np.ndarray, region: tuple[float, float]) -> tuple[str, float]:
-    import whisper
+    from app.models.whisper_compat import import_whisper
+    whisper = import_whisper()
 
     a, b = int(region[0] * SAMPLE_RATE), int(min(region[1], region[0] + 30) * SAMPLE_RATE)
     clip = whisper.pad_or_trim(wav[a:b])

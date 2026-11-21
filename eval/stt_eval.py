@@ -175,7 +175,8 @@ def main() -> None:
         for lang, items in data.items():
             if indic:
                 from app.models.indic_whisper import INDIC_MODELS, ensure_checkpoint
-                import whisper
+                from app.models.whisper_compat import import_whisper
+                whisper = import_whisper()
                 if lang not in INDIC_MODELS:
                     continue
                 model = whisper.load_model(str(ensure_checkpoint(lang, get_settings().models_dir)),

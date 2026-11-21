@@ -308,7 +308,8 @@ def _speech_to_text(wav, audio_events, duration, settings: Settings, opts: Analy
                 path = indic_whisper.ensure_checkpoint(lang, settings.models_dir)
                 model = None
                 loaders.release()
-                import whisper
+                from app.models.whisper_compat import import_whisper
+                whisper = import_whisper()
                 model = whisper.load_model(str(path), device="cpu")
                 progress("speech_to_text", 0.28)
                 tr = sa.transcribe(model, f"{indic_whisper.INDIC_MODELS[lang]} (Whisper-small "

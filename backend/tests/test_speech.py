@@ -139,3 +139,22 @@ def test_translation_language_table_is_consistent():
     target_only = {"or"}  # Odia: NLLB can translate into it, Whisper cannot transcribe it
     assert set(LANGS) - target_only <= set(whisper_languages())
     assert all(code.count("_") == 1 for code, _ in LANGS.values())
+
+
+@needs_whisper
+def test_whisper_works_when_numba_is_blocked():
+    # Regression: Windows Application Control sometimes blocks numba's _devicearray DLL,
+    # which made `import whisper` fail. Simulate that in a fresh interpreter.
+    import subprocess
+    import sys
+    code = (
+        "import sys; sys.modules['numba'] = None\n"  # any 'import numba' now raises ImportError
+        "from app.models.whisper_compat import import_whisper, numba_stubbed\n"
+        "import numpy as np\n"
+        "w = import_whisper(); assert numba_stubbed()\n"
+        "m = w.load_model('base', device='cpu', download_root=r'%s')\n"
+        "m.transcribe(np.zeros(16000 * 2, np.float32), language='en', fp16=False, verbose=None)\n"
+        "print('OK')\n" % MODELS)
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300,
+                       cwd=str(Path(__file__).resolve().parents[1]))
+    assert r.returncode == 0 and "OK" in r.stdout, r.stderr[-1500:]
