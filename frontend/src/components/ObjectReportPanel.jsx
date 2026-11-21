@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
-import { Boxes, Download, Info, Minus, Plus, TrendingUp } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Boxes, ChevronDown, Download, Info, Minus, Plus, TrendingUp } from 'lucide-react'
 import { api } from '../services/api'
 import { EASE } from './motion'
 import { fmtTime } from '../lib/format'
@@ -10,6 +10,7 @@ const sortCounts = (c) => Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].l
 // Object inventory over time: counts per interval, what appeared or left, and keyframes.
 export default function ObjectReportPanel({ jobId, report, time, onSeek }) {
   const strip = useRef(null)
+  const [open, setOpen] = useState(false) // collapsed by default to keep the page short
   const scenes = report?.scenes || []
   const current = scenes.findIndex((s) => time >= s.start_time && time < s.end_time)
 
@@ -22,25 +23,59 @@ export default function ObjectReportPanel({ jobId, report, time, onSeek }) {
     if (left < box.scrollLeft || left + el.offsetWidth > box.scrollLeft + box.clientWidth) {
       box.scrollTo({ left: left - 16, behavior: 'smooth' })
     }
-  }, [current])
+  }, [current, open])
 
   if (!report) {
     return <div className="card p-4 text-sm text-ink-400">This analysis was made before the object report existed. Re-upload the video to get one.</div>
   }
 
+  const top = report.classes.filter((c) => !c.brief_only).slice(0, 4)
+  const hasObjects = report.classes.length > 0
+
   return (
     <div className="card p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-sm font-medium"><Boxes size={16} /> Objects in this video</span>
-        <a className="btn-ghost px-3 py-1 text-xs" href={api.reportUrl(jobId, 'objects')}>
-          <Download size={13} /> Object report PDF
-        </a>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button onClick={() => hasObjects && setOpen((o) => !o)} aria-expanded={open}
+          className="group flex min-w-0 flex-1 items-center gap-3 text-left" disabled={!hasObjects}>
+          <span className="flex shrink-0 items-center gap-2 text-sm font-medium"><Boxes size={16} /> Objects in this video</span>
+          {hasObjects && !open && (
+            <span className="hidden min-w-0 flex-wrap gap-1 sm:flex">
+              {top.map((c) => (
+                <span key={c.label} className="rounded-[3px] border border-ink-700 px-1.5 py-0.5 text-[11px] text-ink-200">
+                  <b className="text-brand-400">{c.max_at_once}</b> {c.label}
+                </span>
+              ))}
+              <span className="self-center text-[11px] text-ink-500">
+                {report.classes.length} types · {scenes.length} intervals
+              </span>
+            </span>
+          )}
+        </button>
+        <div className="flex items-center gap-2">
+          <a className="btn-ghost px-3 py-1 text-xs" href={api.reportUrl(jobId, 'objects')}>
+            <Download size={13} /> Object report PDF
+          </a>
+          {hasObjects && (
+            <button onClick={() => setOpen((o) => !o)} aria-expanded={open}
+              aria-label={open ? 'Hide object details' : 'Show object details'}
+              className="btn-ghost px-2 py-1 text-xs">
+              {open ? 'Hide' : 'Show all'}
+              <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25, ease: EASE }} className="flex">
+                <ChevronDown size={14} />
+              </motion.span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {report.classes.length === 0 ? (
-        <p className="text-sm text-ink-400">No supported objects were detected.</p>
+      {!hasObjects ? (
+        <p className="mt-3 text-sm text-ink-400">No supported objects were detected.</p>
       ) : (
-        <>
+        <AnimatePresence initial={false}>
+          {open && (
+        <motion.div key="body" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} className="overflow-hidden">
+          <div className="pt-3">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead className="text-left">
@@ -115,7 +150,10 @@ export default function ObjectReportPanel({ jobId, report, time, onSeek }) {
             ))}
           </div>
           <p className="mt-2 flex gap-1.5 text-[11px] text-ink-500"><Info size={12} className="mt-px shrink-0" />{report.note}</p>
-        </>
+          </div>
+        </motion.div>
+          )}
+        </AnimatePresence>
       )}
     </div>
   )
