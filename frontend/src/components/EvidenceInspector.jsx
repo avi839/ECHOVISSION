@@ -24,11 +24,6 @@ export default function EvidenceInspector({ jobId, segment, result, onSeek, onFe
           <OutcomeBadge outcome={s.outcome} />
         </div>
 
-        {s.keyframe && (
-          <img src={api.frameUrl(jobId, s.keyframe)} alt="Annotated keyframe with object detections"
-            className="w-full rounded-lg border border-ink-800" />
-        )}
-
         <p className="text-sm leading-relaxed text-ink-200">{s.explanation}</p>
 
         {s.speech_text && (

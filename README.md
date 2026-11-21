@@ -76,7 +76,8 @@ Analyse a file without the UI:
   CC-BY-NC-4.0 (non-commercial use only).** Translation errors add to transcription errors, and
   loops are flagged.
 - Workspace: video player, time-synced transcript (click a line to seek), clickable outcome/audio/visual timeline that seeks the video,
-  evidence inspector (annotated keyframe, per-sound judgement table, uncertainty reasons, quality),
+  evidence inspector (explanation, scores, per-sound judgement table, uncertainty reasons, object counts, quality;
+  annotated keyframes are shown in the object report),
   audio confidence chart, and reviewer feedback (stored only, never used to retrain automatically).
 - PDF and JSON reports, job deletion, and a retention policy (default 7 days, `backend/.env`).
 - One job runs at a time in its own worker process, which keeps memory bounded on 8 GB RAM.
