@@ -14,7 +14,9 @@ const FLAG_TEXT = {
 
 // Time-synced transcript: the current line is highlighted and clicking a line seeks the video.
 // Translations are requested on demand and shown under each original line.
-export default function TranscriptPanel({ jobId, transcript, time, onSeek }) {
+// `fill`: stretch to the parent's height (used beside the video); the line list
+// then takes the remaining space and scrolls.
+export default function TranscriptPanel({ jobId, transcript, time, onSeek, fill = false }) {
   const list = useRef(null)
   const segs = transcript?.segments || []
   const current = segs.findIndex((s) => time >= s.start && time < s.end)
@@ -36,7 +38,7 @@ export default function TranscriptPanel({ jobId, transcript, time, onSeek }) {
   const byId = new Map((shown?.segments || []).map((s) => [s.id, s]))
 
   return (
-    <div className="card p-4">
+    <div className={`card flex flex-col p-4 ${fill ? 'xl:h-full' : ''}`}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-sm font-medium"><Captions size={16} /> Speech transcript</span>
         {transcript?.status === 'completed' && (
@@ -69,7 +71,7 @@ export default function TranscriptPanel({ jobId, transcript, time, onSeek }) {
 
       {segs.length > 0 && (
         <>
-          <ol ref={list} className="relative max-h-80 space-y-1 overflow-y-auto pr-1">
+          <ol ref={list} className={`relative max-h-80 space-y-1 overflow-y-auto pr-1 ${fill ? 'xl:max-h-none xl:min-h-0 xl:flex-1' : ''}`}>
             {segs.map((s, i) => (
               <li key={s.id} data-seg={i}>
                 <button onClick={() => onSeek(s.start)}

@@ -137,8 +137,11 @@ function Workspace({ job }) {
         </div>
       </Reveal>
 
+      {/* Row 1: video + transcript side by side. The transcript is absolutely
+          positioned on wide screens so it takes the video's height and scrolls
+          internally instead of stretching the row. */}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_430px]">
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-3">
           <Reveal delay={0.05} className="card overflow-hidden">
             <video ref={video} src={api.videoUrl(job.job_id)} controls preload="metadata"
               className="aspect-video w-full bg-black" onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} />
@@ -154,7 +157,17 @@ function Workspace({ job }) {
               ))}
             </div>
           )}
-          <Reveal delay={0.08}><TranscriptPanel jobId={job.job_id} transcript={res.transcript} time={time} onSeek={(t) => seek(t)} /></Reveal>
+        </div>
+        <Reveal delay={0.08} className="min-w-0 xl:relative">
+          <div className="xl:absolute xl:inset-0">
+            <TranscriptPanel jobId={job.job_id} transcript={res.transcript} time={time} onSeek={(t) => seek(t)} fill />
+          </div>
+        </Reveal>
+      </div>
+
+      {/* Row 2: details on the left, evidence inspector + summary on the right */}
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_430px]">
+        <div className="min-w-0 space-y-5">
           <Reveal delay={0.09}><ObjectReportPanel jobId={job.job_id} report={res.object_report} time={time} onSeek={(t) => seek(t)} /></Reveal>
           <Reveal delay={0.1}><Timeline result={res} time={time} selected={selected} active={activeSeg} onSeek={seek} /></Reveal>
           <Reveal><AudioChart result={res} time={time} onSeek={(t) => seek(t)} /></Reveal>
