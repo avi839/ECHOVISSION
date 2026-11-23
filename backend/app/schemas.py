@@ -232,6 +232,8 @@ class JobOut(BaseModel):
     overall_outcome: Optional[Outcome] = None
     duration: Optional[float] = None
     options: dict[str, Any] = Field(default_factory=dict)
+    # Small summary for dashboard cards (transcript quote, top objects/sounds); list endpoint only.
+    preview: Optional[dict[str, Any]] = None
 
 
 class FeedbackVerdict(str, Enum):

@@ -86,6 +86,7 @@ def test_translation_endpoints_validate(client):
 def test_unknown_job_and_path_traversal(client):
     assert client.get("/api/v1/jobs/" + "0" * 32).status_code == 404
     assert client.get("/api/v1/jobs/..%2F..%2Fetc").status_code == 404
+    assert client.get("/api/v1/jobs/" + "0" * 32 + "/thumbnail").status_code == 404
     assert client.get("/api/v1/jobs/" + "0" * 32 + "/frames/..%2Fresult.json").status_code == 404
 
 
@@ -117,6 +118,10 @@ def test_full_job_lifecycle(client, tmp_path):
     kf = res["segments"][0]["keyframe"]
     assert client.get(f"/api/v1/jobs/{job_id}/frames/{kf}").status_code == 200
     assert client.get(f"/api/v1/jobs/{job_id}/video").status_code == 200
+    th = client.get(f"/api/v1/jobs/{job_id}/thumbnail")
+    assert th.status_code == 200 and th.headers["content-type"] == "image/jpeg" and len(th.content) > 500
+    listed = next(j for j in client.get("/api/v1/jobs").json() if j["job_id"] == job_id)
+    assert listed["preview"] is not None and "objects" in listed["preview"]
     fb = client.post(f"/api/v1/jobs/{job_id}/feedback",
                      json={"segment_index": 0, "verdict": "uncertain", "comment": "test"})
     assert fb.status_code == 201

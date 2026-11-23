@@ -42,6 +42,7 @@ export const api = {
     }),
 
   videoUrl: (id) => `${V1}/jobs/${id}/video`,
+  thumbnailUrl: (id) => `${V1}/jobs/${id}/thumbnail`,
   frameUrl: (id, name, annotated = true) => `${V1}/jobs/${id}/frames/${name}?annotated=${annotated}`,
   reportUrl: (id, format = 'pdf') => `${V1}/jobs/${id}/report?format=${format}`,
 

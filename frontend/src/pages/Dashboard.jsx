@@ -6,6 +6,7 @@ import {
 import { api } from '../services/api'
 import usePolling from '../hooks/usePolling'
 import OutcomeBadge, { StatusBadge } from '../components/OutcomeBadge'
+import AnalysisGallery from '../components/AnalysisGallery'
 import { BottomGlow, CountUp, EASE, HeroBars, Marquee, Reveal, Spotlight, Stagger } from '../components/motion'
 import { fmtDate } from '../lib/format'
 
@@ -76,7 +77,7 @@ export default function Dashboard() {
         <div className="grid gap-10 lg:grid-cols-[320px_1fr]">
           <Reveal>
             <h2 className="text-2xl font-bold tracking-tight text-white">Your analyses</h2>
-            <p className="mt-2 text-sm text-ink-400">Stored locally on this machine. Click any row to open the investigation workspace.</p>
+            <p className="mt-2 text-sm text-ink-400">Stored locally on this machine. Click a video to open its investigation workspace.</p>
             <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-ink-800 bg-ink-800">
               <Stat label="Total" value={list.length} />
               <Stat label="Consistent" value={count((j) => j.overall_outcome === 'consistent')} color="text-emerald-300" />
@@ -85,17 +86,17 @@ export default function Dashboard() {
             </div>
             <Link to="/reports" className="link-arrow mt-5 text-sm">All reports <ArrowRight size={14} /></Link>
           </Reveal>
-          <Reveal delay={0.1} className="card overflow-hidden">
-            {jobs.error && <p className="p-5 text-sm text-rose-300">Could not load jobs: {jobs.error.message}</p>}
-            {jobs.loading && !jobs.data && <SkeletonRows />}
+          <Reveal delay={0.1}>
+            {jobs.error && <div className="card p-5 text-sm text-rose-300">Could not load jobs: {jobs.error.message}</div>}
+            {jobs.loading && !jobs.data && <div className="card"><SkeletonRows /></div>}
             {!jobs.loading && list.length === 0 && !jobs.error && (
-              <div className="flex flex-col items-center gap-3 p-10 text-center">
+              <div className="card flex flex-col items-center gap-3 p-10 text-center">
                 <UploadCloud className="text-ink-500" />
                 <p className="text-sm text-ink-400">No analyses yet.</p>
                 <Link to="/upload" className="btn-primary">Analyse your first video</Link>
               </div>
             )}
-            {list.length > 0 && <JobTable jobs={list.slice(0, 8)} />}
+            <AnalysisGallery jobs={list.slice(0, 5)} />
           </Reveal>
         </div>
       </section>
