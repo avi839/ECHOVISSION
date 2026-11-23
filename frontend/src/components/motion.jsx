@@ -1,7 +1,7 @@
 // Shared motion primitives (scroll reveals, stagger, count-up, spotlight, marquee, hero bars).
 // All of them respect the user's "reduce motion" OS setting via Framer Motion's hook.
 import { Children, useEffect, useRef, useState } from 'react'
-import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { animate, motion, useInView, useReducedMotion } from 'framer-motion'
 
 export const EASE = [0.22, 1, 0.36, 1]
 
@@ -68,35 +68,6 @@ export function Marquee({ items, reverse = false, duration = 45, render }) {
         {row.map((it, i) => <div key={i} aria-hidden={i >= items.length}>{render(it)}</div>)}
       </div>
     </div>
-  )
-}
-
-// Animated vertical bars behind the hero, echoing an audio level meter.
-// They rise on load, then drift slowly; scrolling adds a small parallax.
-const BARS = [0.42, 0.68, 0.5, 0.86, 0.6, 0.95, 0.74, 0.9, 0.55]
-export function HeroBars() {
-  const reduce = useReducedMotion()
-  const { scrollY } = useScroll()
-  const y = useTransform(scrollY, [0, 600], [0, 90])
-  return (
-    <motion.div aria-hidden style={reduce ? undefined : { y }}
-      className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] items-end justify-end gap-[2.2%] pr-[3%] lg:flex">
-      {BARS.map((h, i) => (
-        <motion.div key={i}
-          className="w-[7.5%] rounded-t-sm bg-gradient-to-b from-ink-700/45 via-ink-800/35 to-transparent"
-          initial={reduce ? false : { height: '0%', opacity: 0 }}
-          animate={reduce ? { height: `${h * 85}%` } : {
-            height: [`${h * 85}%`, `${Math.max(20, h * 85 - 10 - (i % 3) * 4)}%`, `${h * 85}%`],
-            opacity: 1,
-          }}
-          transition={reduce ? undefined : {
-            height: { duration: 7 + (i % 4), repeat: Infinity, ease: 'easeInOut', delay: 1.2 + i * 0.08 },
-            opacity: { duration: 0.8, delay: 0.1 + i * 0.07 },
-          }}
-          style={{ height: `${h * 85}%` }}
-        />
-      ))}
-    </motion.div>
   )
 }
 
