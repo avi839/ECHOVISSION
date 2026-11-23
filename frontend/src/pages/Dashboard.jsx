@@ -8,7 +8,7 @@ import usePolling from '../hooks/usePolling'
 import OutcomeBadge, { StatusBadge } from '../components/OutcomeBadge'
 import AnalysisGallery from '../components/AnalysisGallery'
 import { BottomGlow, CountUp, EASE, Marquee, Reveal, Spotlight, Stagger } from '../components/motion'
-import HeroScope from '../components/HeroScope'
+import HeroWave from '../components/HeroWave'
 import { fmtDate } from '../lib/format'
 
 const CAPABILITIES = [
@@ -139,12 +139,18 @@ function Hero({ health }) {
     transition: { duration: 0.8, ease: EASE, delay } })
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-ink-950 via-ink-900 to-ink-950">
-      <div className="relative mx-auto grid max-w-[1320px] items-center gap-12 px-5 pb-16 pt-20 md:px-8 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+      {/* Sound waves behind the headline: strongest on the right, fading out under the text */}
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 -right-[4%] w-full opacity-40 lg:w-[72%] lg:opacity-100"
+        style={{ maskImage: 'linear-gradient(to right, transparent, #000 28%, #000 88%, transparent)',
+          WebkitMaskImage: 'linear-gradient(to right, transparent, #000 28%, #000 88%, transparent)' }}>
+        <HeroWave />
+      </div>
+      <div className="relative z-10 mx-auto max-w-[1320px] px-5 pb-24 pt-20 md:px-8 md:pt-28">
         <div className="min-w-0">
-        <motion.h1 {...line(0.05)} className="max-w-4xl text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] text-white md:text-7xl lg:text-6xl xl:text-7xl">
+        <motion.h1 {...line(0.05)} className="max-w-4xl text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] text-white md:text-7xl">
           Hear it. See it.
         </motion.h1>
-        <motion.h1 {...line(0.18)} className="max-w-4xl text-5xl font-extrabold leading-[1.05] tracking-[-0.035em] text-white md:text-7xl lg:text-6xl xl:text-7xl">
+        <motion.h1 {...line(0.18)} className="max-w-4xl text-5xl font-extrabold leading-[1.05] tracking-[-0.035em] text-white md:text-7xl">
           Check if they <span className="text-brand-400">agree.</span>
         </motion.h1>
         <motion.p {...line(0.32)} className="mt-6 max-w-xl text-lg leading-relaxed text-ink-300">
@@ -157,7 +163,6 @@ function Hero({ health }) {
         </motion.div>
         <motion.div {...line(0.56)} className="mt-8"><HealthLine health={health} /></motion.div>
         </div>
-        <div className="hidden lg:block"><HeroScope /></div>
       </div>
     </section>
   )
