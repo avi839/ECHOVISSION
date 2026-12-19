@@ -51,14 +51,14 @@ class Settings(BaseSettings):
     yolo_model: str = "yolo11n.pt"
     yolo_device: str = "cpu"
     yolo_imgsz: int = 640
-    torch_threads: int = 6  # leave CPU headroom for the API/UI on a 12-thread i5
+    torch_threads: int = 8  # Increased from 6 for faster processing
     # Speech-to-text (openai-whisper, PyTorch, CPU). medium/large are excluded:
     # they need 3-10 GB RAM, which does not fit next to the OS on an 8 GB machine.
-    whisper_model: str = "base"
+    whisper_model: str = "tiny"  # Changed from 'base' for faster processing
     transcription: str = "auto"  # auto = only when the sound classifier hears speech
 
     # --- Analysis defaults (overridable per job within validated ranges) ---
-    frame_interval_sec: float = 0.5
+    frame_interval_sec: float = 1.0  # Increased from 0.5 for faster processing
     analysis_window_sec: float = 1.0
     alignment_tolerance_sec: float = 0.5
     audio_event_threshold: float = 0.15
